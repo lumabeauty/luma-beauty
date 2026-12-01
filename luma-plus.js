@@ -258,11 +258,47 @@ const MEGA = [
   { c: 'Волосы', ic: '💇‍♀️', t: ['shampoo', 'cond', 'hmask', 'tint', 'style'] },
   { c: 'Парфюмерия', ic: '🌸', t: ['perfume'] }
 ];
+const MD_IC = {
+  sale: '<svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
+  brand: '<svg viewBox="0 0 24 24"><path d="M4 19 9 5h1l5 14M6 14h7"/><path d="M15 9h5M17.5 9v10"/></svg>',
+  gift: '<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M12 8C10 4 7 4 7 6s3 2 5 2c2 0 5 0 5-2s-3-2-5 2"/></svg>',
+  set: '<svg viewBox="0 0 24 24"><path d="M5 9h14l-1.5 11h-11L5 9Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg>',
+  test: '<svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L5 18a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3L14 9V3"/><path d="M7.5 14h9"/></svg>',
+  blog: '<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2V5Z"/><path d="M8 7h6M8 11h6"/></svg>',
+  search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>'
+};
 LP.megaHTML = function (list) {
-  const cols = MEGA.map(m => `<div class="lp-mcol"><button type="button" class="lp-mh" onclick="LP.goCat('${m.c}')">${m.ic} ${m.c} <span>${list.filter(p => p.c === m.c).length}</span></button>${m.t.map(k => { const n = list.filter(p => LP.tags(p).ty === k && (k === 'spf' || p.c === m.c)).length; return n ? `<button type="button" onclick="LP.goType('${k}')">${esc(LP.typeLabel(k))} <span>${n}</span></button>` : '' }).join('')}</div>`).join('');
-  const col = `<div class="lp-mcol"><div class="lp-mh2">✨ Подборки</div>${CONCERNS.map(c => `<button type="button" onclick="LP.goConcern('${c.k}')">${c.e} ${esc(c.l)}</button>`).join('')}</div>`;
-  const more = `<div class="lp-mcol lp-mmore"><a href="offers.html">🔥 Все акции</a><a href="brands.html">🏷 Бренды A–Я</a><a href="gifts.html">🎁 Подарки и сертификаты</a><a href="index.html#bundles" onclick="LP.closeMega()">🧺 Готовые наборы</a><a href="#" onclick="LP.closeMega();if(typeof goSkin==='function'){goSkin();return false}location.href='index.html#skinQuiz';return false">🧪 Тест кожи — подбор ухода</a><a href="blog.html">📖 Блог о красоте</a><div class="lp-mpromo"><b>Первый заказ?</b><span>Промокод <em>NEW</em> — скидка 10%</span></div></div>`;
-  return `<div class="lp-mgrid">${cols}${col}${more}</div>`;
+  if (!mmI18n && W.LUMA_I18N_ADD) { try { W.LUMA_I18N_ADD(MM_I18N); mmI18n = true } catch (e) { } }
+  const priced = list.filter(p => p.p);
+  const brands = {}; priced.forEach(p => { if (p.k) brands[p.k] = (brands[p.k] || 0) + 1 });
+  const sales = priced.filter(p => Number(p.d) > 0).length;
+  const cats = MEGA.map(m => {
+    const ps = priced.filter(p => p.c === m.c), ph = ps.find(p => p.i);
+    const subs = m.t.map(k => { const n = priced.filter(p => LP.tags(p).ty === k && (k === 'spf' || p.c === m.c)).length; return n ? `<button type="button" onclick="LP.goType('${k}')"><span>${esc(LP.typeLabel(k))}</span><em>${n}</em></button>` : '' }).join('');
+    return ps.length ? `<div class="md-cat"><button type="button" class="md-ch" onclick="LP.goCat('${m.c}')"><span class="md-ph">${ph ? `<img src="${mmImg(ph)}" alt="" loading="lazy">` : ''}</span><span class="md-ct"><b>${esc(m.c)}</b><small>${mmN(ps.length)}</small></span><i aria-hidden="true">→</i></button>${subs ? `<div class="md-sub">${subs}</div>` : ''}</div>` : '';
+  }).join('');
+  const cons = CONCERNS.filter(c => priced.some(p => c.cat.includes(p.c)));
+  const link = (ic, href, txt, extra) => `<a href="${href}"${extra || ''}><i>${MD_IC[ic]}</i><span>${txt}</span></a>`;
+  return `<div class="mdx">
+  <div class="md-hd"><div><h2>Каталог</h2><p>${mmN(priced.length)} · ${Object.keys(brands).length} <span>брендов</span></p></div>
+    <button type="button" class="md-search" onclick="LP.closeMega();LP.openSearch()">${MD_IC.search}<span>Найти средство, бренд или компонент</span></button></div>
+  <div class="md-body">
+    <div class="md-cats">${cats}</div>
+    <aside class="md-side">
+      <h4>Подборки по задачам</h4>
+      <div class="md-cons">${cons.map(c => `<button type="button" onclick="LP.goConcern('${c.k}')"><span class="md-ci">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy">` : ''}</span><span>${esc(c.l)}</span></button>`).join('')}</div>
+      <h4>Ещё</h4>
+      <div class="md-more">
+        ${link('sale', 'offers.html', 'Акции и скидки', '')}
+        ${link('brand', 'brands.html', 'Бренды A–Я', '')}
+        ${link('gift', 'gifts.html', 'Подарки и сертификаты', '')}
+        ${link('set', 'index.html#bundles', 'Готовые наборы', ' onclick="LP.closeMega()"')}
+        ${link('test', '#', 'Тест кожи', ` onclick="LP.closeMega();if(typeof goSkin==='function'){goSkin();return false}location.href='index.html#skinQuiz';return false"`)}
+        ${link('blog', 'blog.html', 'Блог о красоте', '')}
+      </div>
+      <div class="md-promo"><div><b>Первый заказ?</b><span>скидка 10% по промокоду</span></div><em>NEW</em></div>
+    </aside>
+  </div></div>`;
 };
 /* ---------- Каталог на телефоне: красивый экран вместо двух колонок ---------- */
 const MM_I18N = [
