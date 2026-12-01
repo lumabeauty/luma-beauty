@@ -16,7 +16,7 @@ async function fonts(): Promise<[Uint8Array, Uint8Array]> {
 }
 
 const num = (n: unknown) => Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-const PAY: Record<string, string> = { payme: "Payme", click: "Click", cash: "Наличными", card: "Картой" };
+const PAY: Record<string, string> = { payme: "Payme", click: "Click", uzum: "Uzum Bank", nasiya: "Uzum Nasiya (рассрочка)", cash: "Наличными", card: "Картой" };
 
 // deno-lint-ignore no-explicit-any
 export async function buildInvoice(r: any): Promise<Uint8Array> {
