@@ -131,6 +131,29 @@
   @keyframes sp{to{transform:rotate(360deg)}}
   #boot .bt{font-size:15px;font-weight:700;letter-spacing:1px}
   #boot .bs{font-size:12px;color:var(--txt2)}
+  /* banner, spotlight, achievements, flash */
+  .banner{border-radius:14px;padding:13px 15px;margin-bottom:14px;font-size:14px;font-weight:500;
+    background:rgba(128,101,255,.15);border:1px solid var(--acc);color:#dcd3ff}
+  .banner.warn{background:rgba(244,184,96,.14);border-color:var(--warn);color:#f7d9a6}
+  .banner.ok{background:rgba(50,201,138,.14);border-color:var(--ok);color:#a7e9cc}
+  .spot{display:flex;gap:10px;margin-top:14px}
+  .spot .card{flex:1;margin:0;text-align:center;padding:14px 10px}
+  .spot .em{font-size:24px}.spot .nm{font-weight:700;font-size:14px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .spot .lb{font-size:10px;color:var(--txt2);text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+  .ach-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .ach{background:var(--elev);border:1px solid var(--bd);border-radius:12px;padding:12px 6px;text-align:center}
+  .ach.off{opacity:.3;filter:grayscale(1)}
+  .ach .e{font-size:24px}.ach .t{font-size:10px;margin-top:4px;color:var(--txt2)}
+  .flash{background:linear-gradient(135deg,#FF607D,#F4B860);color:#1a0d12;font-weight:700;border-radius:12px;
+    padding:10px 14px;margin-bottom:12px;text-align:center;font-size:14px}
+  .adm-nav{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:4px}
+  .adm-nav button{padding:14px 8px;border-radius:12px;border:1px solid var(--bd);background:var(--elev);
+    color:var(--txt);font-weight:600;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .adm-nav button .e{font-size:20px}
+  .back-lnk{color:var(--acc2);font-size:13px;cursor:pointer;display:inline-block;margin-bottom:10px}
+  .bars{display:flex;align-items:flex-end;gap:3px;height:90px;margin-top:10px}
+  .bars .b{flex:1;background:var(--grad);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+  .bars .b span{position:absolute;bottom:-16px;left:0;right:0;text-align:center;font-size:8px;color:var(--txt2)}
 </style>
 </head>
 <body>
@@ -155,12 +178,15 @@
 
   <!-- HOME -->
   <section id="v-home" class="view">
+    <div id="banner"></div>
     <div class="card"><div class="status" id="prot"><span class="dot n"></span><span>Загрузка…</span></div>
       <div class="muted" id="prot-sub" style="margin-top:10px"></div></div>
     <div class="grid" id="stats">
       <div class="stat"><div class="v skel"></div></div><div class="stat"><div class="v skel"></div></div>
       <div class="stat"><div class="v skel"></div></div><div class="stat"><div class="v skel"></div></div>
     </div>
+    <div id="spotlight"></div>
+    <div id="ach" class="card hidden" style="margin-top:14px"><h2><span class="i">🏅</span>Достижения</h2><div class="ach-wrap" id="ach-wrap"></div></div>
     <div class="card" style="margin-top:14px"><h2><span class="i">⚡</span>Быстрые действия</h2>
       <div class="row"><button class="btn sec sm" onclick="go('ref')">👥 Пригласить</button>
         <button class="btn sec sm" onclick="go('pro')">⭐ PRO</button>
@@ -193,10 +219,16 @@
   <!-- PRO / GIFT -->
   <section id="v-pro" class="view hidden">
     <div class="card"><h2><span class="i">⭐</span>SPY X PRO</h2>
+      <div id="flash-badge"></div>
       <div class="status" id="pro-state"><span class="dot n"></span><span>—</span></div>
       <div class="muted" id="pro-until" style="margin-top:8px"></div>
-      <button class="btn" style="margin-top:14px" id="buy" onclick="buyPro()">Купить PRO · 150 ⭐ / 30 дней</button>
+      <button class="btn" style="margin-top:14px" id="buy" onclick="buyPro()">Купить PRO</button>
       <div class="muted" style="margin-top:8px;text-align:center">Оплата звёздами Telegram. Автосписаний нет.</div>
+    </div>
+    <div class="card"><h2><span class="i">🎟</span>Промокод</h2>
+      <div class="muted">Есть код? Введите его и получите бесплатные дни PRO.</div>
+      <input id="promo-in" placeholder="НАПРИМЕР SPYX2026" style="text-transform:uppercase">
+      <button class="btn sec" style="margin-top:12px" onclick="usePromo()">Активировать код</button>
     </div>
     <div class="card"><h2><span class="i">🎀</span>Подарить подписку</h2>
       <div class="muted">Оплатите PRO для друга. Пришлём ссылку — друг откроет её и получит подписку.</div>
@@ -323,10 +355,55 @@ function render(){
     seg.appendChild(b);
   });
   document.getElementById('g-best').textContent=d.game.best_score;
+  renderExtras(d);
   buildTabs(d.is_admin || d.can_claim_admin);
   document.getElementById('tab-home').classList.add('on');
 }
 function stat(v,l,ac){ return '<div class="stat"><div class="v'+(ac?' ac':'')+'">'+v+'</div><div class="l">'+l+'</div></div>'; }
+
+function renderExtras(d){
+  var cfg=d.config||{};
+  // theme
+  if(cfg.theme){ if(cfg.theme.acc) document.documentElement.style.setProperty('--acc',cfg.theme.acc);
+    if(cfg.theme.acc2) document.documentElement.style.setProperty('--acc2',cfg.theme.acc2);
+    if(cfg.theme.acc&&cfg.theme.acc2) document.documentElement.style.setProperty('--grad','linear-gradient(135deg,'+cfg.theme.acc+' 0%,'+cfg.theme.acc2+' 100%)'); }
+  // banner / maintenance notice
+  var bn=document.getElementById('banner'), bhtml='';
+  if(cfg.maintenance&&cfg.maintenance.on) bhtml+='<div class="banner warn">🛠 '+escapeHtml(cfg.maintenance.text||'Идут технические работы.')+'</div>';
+  if(cfg.banner&&cfg.banner.on&&cfg.banner.text) bhtml+='<div class="banner '+(cfg.banner.kind||'info')+'">'+escapeHtml(cfg.banner.text)+'</div>';
+  bn.innerHTML=bhtml;
+  // spotlight
+  var sp=d.spotlight||{}, sh='';
+  if((sp.game&&sp.game.name)||(sp.referrer&&sp.referrer.name)){
+    sh='<div class="spot">';
+    if(sp.game&&sp.game.name) sh+='<div class="card"><div class="em">🎯</div><div class="nm">'+escapeHtml(sp.game.name)+'</div><div class="lb">Шпион недели · '+sp.game.best_score+'</div></div>';
+    if(sp.referrer&&sp.referrer.name) sh+='<div class="card"><div class="em">🌟</div><div class="nm">'+escapeHtml(sp.referrer.name)+'</div><div class="lb">Топ-реферер · '+sp.referrer.n+'</div></div>';
+    sh+='</div>';
+  }
+  document.getElementById('spotlight').innerHTML=sh;
+  // achievements
+  if(d.achievements&&d.achievements.catalog){
+    var earned=d.achievements.earned||[];
+    document.getElementById('ach').classList.remove('hidden');
+    document.getElementById('ach-wrap').innerHTML=d.achievements.catalog.map(function(a){
+      var on=earned.indexOf(a.key)>=0;
+      return '<div class="ach'+(on?'':' off')+'"><div class="e">'+a.icon+'</div><div class="t">'+escapeHtml(a.title)+'</div></div>'; }).join('');
+  }
+  // flash sale + buy button price
+  var price=d.pro.price, days=d.pro.days, fl=cfg.flash;
+  var fb=document.getElementById('flash-badge');
+  if(fl&&fl.on&&fl.pct>0&&(!fl.ends_at||new Date(fl.ends_at)>new Date())){
+    var np=Math.max(1,Math.round(price*(1-Math.min(fl.pct,90)/100)));
+    fb.innerHTML='<div class="flash">🔥 '+(fl.text||('Акция −'+fl.pct+'%'))+'</div>';
+    document.getElementById('buy').textContent='Купить PRO · '+np+' ⭐ (было '+price+') / '+days+' дней';
+  } else { fb.innerHTML=''; document.getElementById('buy').textContent='Купить PRO · '+price+' ⭐ / '+days+' дней'; }
+}
+
+function usePromo(){ var el=document.getElementById('promo-in'), code=el.value.trim();
+  if(!code){ toast('Введите код'); return; }
+  api('redeem_promo',{code:code}).then(function(r){
+    if(r.error){ toast(r.error); return; } toast('Активировано! +'+r.days+' дней PRO'); hap('heavy'); el.value=''; setTimeout(load,900);
+  }).catch(function(e){ toast(e.message); }); }
 
 function hideBoot(){ var b=document.getElementById('boot'); if(b){ b.classList.add('hide'); setTimeout(function(){ b.style.display='none'; },450); } }
 function bootError(msg){ var b=document.getElementById('boot'); if(!b) return;
@@ -334,7 +411,9 @@ function bootError(msg){ var b=document.getElementById('boot'); if(!b) return;
     '<div class="bs" style="max-width:280px;text-align:center;line-height:1.5">'+msg+'</div>'+
     '<button class="btn" style="width:auto;padding:12px 22px" onclick="location.reload()">↻ Повторить</button>'; }
 function load(){
-  api('dashboard').then(function(d){ D=d; render(); hideBoot(); })
+  api('dashboard').then(function(d){
+    if(d.banned){ bootError('⛔️ Ваш доступ к SPY X ограничен администратором.'); return; }
+    D=d; render(); hideBoot(); })
   .catch(function(e){
     if(/unauthorized/i.test(e.message||'')) bootError('Откройте приложение внутри Telegram — через кнопку меню бота @spyx_uzbot.');
     else bootError('Не удалось загрузить: '+(e.message||'ошибка')+'.');
@@ -375,10 +454,14 @@ function loadLeaderboard(){ api('leaderboard').then(function(r){
 function escapeHtml(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 
 // ─── admin panel ───
-var PERM_KEYS=[['stats','Статистика','Все счётчики и показатели'],['stars','Баланс Stars','Сколько звёзд заработано'],
-  ['grant','Выдавать PRO','Начислять подписку вручную'],['log','Журнал событий','Последние действия'],
-  ['admins','Управление админами','Добавлять и удалять админов']];
-var ADMP=null; // overview cache
+var PERM_KEYS=[['stats','Статистика','Счётчики и аналитика'],['stars','Баланс Stars','Сколько звёзд заработано'],
+  ['grant','Выдавать PRO','Начислять и снимать подписку'],['refund','Возвраты','Возврат Stars'],
+  ['users','Пользователи','Карточка, бан, действия'],['broadcast','Рассылки','Сообщения всем'],
+  ['promo','Промокоды','Создавать коды'],['config','Настройки','Цены, тема, акции'],
+  ['log','Журнал','Действия админов'],['admins','Админы','Добавлять админов']];
+var PRESETS={'Саппорт':['users','log','stats'],'Финансы':['stars','refund','promo','stats'],
+  'Модератор':['users','broadcast','log'],'Полный':['stats','stars','grant','refund','users','broadcast','promo','config','log']};
+var ADMP=null;
 function esc2(s){ return escapeHtml(s==null?'':s); }
 
 function loadAdmin(){
@@ -408,36 +491,43 @@ function claimAdmin(){ hap('medium'); api('admin_claim').then(function(r){
   loadAdmin();
 }).catch(function(e){ toast(e.message); }); }
 
-function permChip(k){ var n={stats:'Статистика',stars:'Stars',grant:'PRO',log:'Журнал',admins:'Админы'}[k]; return '<span class="chip">'+n+'</span>'; }
+function permChip(k){ var n={stats:'Статистика',stars:'Stars',grant:'PRO',refund:'Возвраты',users:'Юзеры',broadcast:'Рассылки',promo:'Промо',config:'Настройки',log:'Журнал',admins:'Админы'}[k]||k; return '<span class="chip">'+n+'</span>'; }
 
+var ADM_SECTIONS=[
+  ['overview','📊','Статистика',function(p){return p.stats||p.stars||p.log;}],
+  ['analytics','📈','Аналитика',function(p){return p.stats;}],
+  ['users','👤','Пользователи',function(p){return p.users;}],
+  ['broadcast','📣','Рассылка',function(p){return p.broadcast;}],
+  ['payments','💳','Платежи',function(p){return p.refund||p.stars;}],
+  ['promo','🎟','Промокоды',function(p){return p.promo;}],
+  ['config','⚙️','Настройки',function(p){return p.config;}],
+  ['bulk','🎁','Массово',function(p){return p.grant;}],
+  ['log','📜','Журнал',function(p){return p.log;}],
+  ['admins','👥','Админы',function(p){return p.admins;}],
+  ['export','📤','Экспорт',function(p){return p.users||p.stats;}]
+];
 function renderAdmin(o){
-  var p=o.perms, html='';
-  html+='<div class="card"><div class="status"><span class="dot g"></span><span>'+(o.is_super?'Главный администратор':'Администратор')+'</span></div>'+
-    '<div class="muted" style="margin-top:8px">Ваши права: '+(Object.keys(p).filter(function(k){return p[k];}).map(permChip).join('')||'<span class="muted">нет</span>')+'</div></div>';
-  // stats + stars (loaded separately)
-  if(p.stats||p.stars||p.log){ html+='<div class="card" id="adm-stats"><h2><span class="i">📊</span>Статистика</h2><div class="skel"></div><div class="skel"></div></div>'; }
-  // grant PRO
-  if(p.grant){ html+='<div class="card"><h2><span class="i">🎁</span>Выдать PRO</h2>'+
-    '<label>Telegram ID пользователя</label><input id="adm-id" inputmode="numeric" placeholder="123456789">'+
-    '<label>Дней</label><input id="adm-days" inputmode="numeric" placeholder="30" value="30">'+
-    '<button class="btn" style="margin-top:14px" onclick="adminGrant()">Начислить</button></div>'; }
-  // manage admins
-  if(p.admins){ html+='<div class="card"><h2><span class="i">👥</span>Администраторы</h2><div id="adm-list"><div class="skel"></div></div></div>'+
-    '<div class="card"><h2><span class="i">➕</span>Добавить / изменить админа</h2>'+
-    '<label>Telegram ID</label><input id="adm-new-id" inputmode="numeric" placeholder="123456789">'+
-    '<label style="margin-top:12px">Права доступа</label>'+
-    PERM_KEYS.map(function(x){ return '<label class="chk"><input type="checkbox" id="perm-'+x[0]+'"><div><div>'+x[1]+'</div><div class="d">'+x[2]+'</div></div></label>'; }).join('')+
-    '<button class="btn" style="margin-top:14px" onclick="addAdmin()">Сохранить админа</button>'+
-    '<div class="muted" style="margin-top:8px">Человек должен хотя бы раз нажать Start в боте. Изменить права существующего — впишите тот же ID и отметьте нужное.</div></div>'; }
-  document.getElementById('adm-root').innerHTML=html;
-  if(p.stats||p.stars||p.log) loadAdminStats();
-  if(p.admins) loadAdminList();
+  var p=o.perms;
+  var nav=ADM_SECTIONS.filter(function(s){return s[3](p);}).map(function(s){
+    return '<button onclick="showAdm(\''+s[0]+'\')"><span class="e">'+s[1]+'</span>'+s[2]+'</button>'; }).join('');
+  document.getElementById('adm-root').innerHTML=
+    '<div class="card"><div class="status"><span class="dot g"></span><span>'+(o.is_super?'Главный администратор':'Администратор')+'</span></div>'+
+    '<div class="muted" style="margin-top:8px">Права: '+(o.is_super?'<span class="chip sup">полный доступ</span>':(Object.keys(p).filter(function(k){return p[k];}).map(permChip).join('')||'нет'))+'</div></div>'+
+    '<div class="adm-nav">'+nav+'</div>'+
+    '<div id="adm-body"></div>';
+  var first=ADM_SECTIONS.filter(function(s){return s[3](p);})[0];
+  if(first) showAdm(first[0]);
+}
+function admBody(h){ document.getElementById('adm-body').innerHTML=h; }
+function showAdm(sec){ hap('light');
+  admBody('<div class="card"><div class="skel"></div><div class="skel"></div></div>');
+  ({overview:loadAdminStats,analytics:secAnalytics,users:secUsers,broadcast:secBroadcast,payments:secPayments,
+    promo:secPromo,config:secConfig,bulk:secBulk,log:secLog,admins:secAdmins,export:secExport}[sec]||function(){})();
 }
 
 function loadAdminStats(){ api('admin_stats').then(function(r){
-  var el=document.getElementById('adm-stats'); if(!el) return;
-  if(r.error){ el.innerHTML='<h2><span class="i">📊</span>Статистика</h2><div class="muted">'+esc2(r.error)+'</div>'; return; }
-  var h='<h2><span class="i">📊</span>Статистика</h2>';
+  if(r.error){ admBody('<div class="card"><div class="muted">'+esc2(r.error)+'</div></div>'); return; }
+  var h='<div class="card"><h2><span class="i">📊</span>Статистика</h2>';
   if(r.stars){ var live=(r.stars.live!=null)?(r.stars.live+' ⭐'):(r.stars.net+' ⭐'); var src=(r.stars.live!=null)?'баланс Telegram':'по платежам';
     h+='<div style="background:var(--elev);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px">'+
       '<div class="l" style="font-size:11px;color:var(--txt2);text-transform:uppercase;letter-spacing:.4px">💎 Баланс Stars ('+src+')</div>'+
@@ -446,11 +536,172 @@ function loadAdminStats(){ api('admin_stats').then(function(r){
   if(r.stats){ var s=r.stats;
     h+='<div class="grid">'+stat(s.users,'Юзеров',true)+stat(s.connected,'Подключено')+stat(s.pro,'PRO')+stat(s.trial,'Trial')+
       stat(s.referrals,'Рефералов')+stat(s.gifts,'Подарков')+stat(s.deletions,'Удалений')+stat(s.edits,'Правок')+
-      stat(s.cached,'В кэше')+stat(s.deleted_users,'Удал.юзеров')+'</div>'; }
+      stat(s.cached,'В кэше')+stat(s.banned_users,'Забанено')+'</div>'; }
   if(r.recent && r.recent.length){ h+='<div style="margin-top:12px">'+r.recent.map(function(x){
     return '<div class="li"><div class="nm">'+esc2(x.action)+(x.who?(' · '+esc2(x.who)):'')+'</div><div class="muted" style="font-size:11px">'+fmtDate(x.at)+'</div></div>'; }).join('')+'</div>'; }
-  el.innerHTML=h;
+  admBody(h+'</div>');
 }).catch(function(e){ toast(e.message); }); }
+
+// ── analytics ──
+function secAnalytics(){ api('admin_analytics',{range:14}).then(function(r){
+  if(r.error){ admBody('<div class="card"><div class="muted">'+esc2(r.error)+'</div></div>'); return; }
+  var mx=Math.max(1,Math.max.apply(null,r.series.map(function(x){return x.users;})));
+  var bars='<div class="bars">'+r.series.map(function(x){ return '<div class="b" style="height:'+Math.round(x.users/mx*100)+'%"><span>'+x.label.slice(0,2)+'</span></div>'; }).join('')+'</div>';
+  var mxs=Math.max(1,Math.max.apply(null,r.series.map(function(x){return x.stars;})));
+  var barsS='<div class="bars">'+r.series.map(function(x){ return '<div class="b" style="height:'+Math.round(x.stars/mxs*100)+'%;background:linear-gradient(135deg,#F4B860,#FF607D)"><span>'+x.label.slice(0,2)+'</span></div>'; }).join('')+'</div>';
+  var k=r.kpi, conv=k.total?Math.round(k.pro/k.total*100):0;
+  var h='<div class="card"><h2><span class="i">📈</span>Новые пользователи (14 дн)</h2>'+bars+'<div style="height:20px"></div></div>'+
+    '<div class="card"><h2><span class="i">⭐</span>Stars по дням</h2>'+barsS+'<div style="height:20px"></div></div>'+
+    '<div class="card"><h2><span class="i">📡</span>Активность</h2><div class="grid">'+stat(k.dau,'DAU',true)+stat(k.mau,'MAU')+stat(conv+'%','Конверсия в PRO')+stat(k.dormant,'Спящие 7д')+'</div></div>';
+  if(r.tree&&r.tree.length) h+='<div class="card"><h2><span class="i">🌳</span>Топ рефереры</h2>'+r.tree.map(function(t){
+    return '<div class="li"><div class="nm">'+esc2(t.name)+' <span class="muted">ID '+t.tg+'</span></div><div class="sc">'+t.invited+' 👥</div></div>'; }).join('')+'</div>';
+  if(r.fraud&&r.fraud.length) h+='<div class="card"><h2><span class="i">🚨</span>Подозрительно (накрутка)</h2>'+r.fraud.map(function(t){
+    return '<div class="li"><div class="nm">'+esc2(t.name)+' <span class="muted">ID '+t.tg+'</span></div><div class="sc" style="color:var(--err)">'+t.burst+' за 10м</div></div>'; }).join('')+'</div>';
+  admBody(h);
+}).catch(function(e){ toast(e.message); }); }
+
+// ── users ──
+function secUsers(){ admBody('<div class="card"><h2><span class="i">👤</span>Поиск пользователя</h2>'+
+  '<label>Telegram ID или @username</label><input id="uq" placeholder="123456789 или @user">'+
+  '<button class="btn" style="margin-top:12px" onclick="userLookup()">Найти</button></div><div id="ucard"></div>'); }
+function userLookup(){ var q=document.getElementById('uq').value.trim(); if(!q){ toast('Введите ID или @username'); return; }
+  api('admin_user_lookup',{query:q}).then(function(r){ if(r.error){ toast(r.error); return; } renderUserCard(r.user); }).catch(function(e){ toast(e.message); }); }
+function renderUserCard(u){ var canGrant=ADMP.perms.grant;
+  var acts='<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:12px">';
+  if(canGrant){ acts+='<button class="iconbtn" onclick="uAct(\''+u.telegram_id+'\',\'grant\',30)">+30д PRO</button>'+
+    '<button class="iconbtn" onclick="uAct(\''+u.telegram_id+'\',\'revoke\')">Снять PRO</button>'; }
+  acts+='<button class="iconbtn" onclick="uAct(\''+u.telegram_id+'\',\''+(u.monitoring_paused?'resume':'pause')+'\')">'+(u.monitoring_paused?'▶️ Снять паузу':'⏸ Пауза')+'</button>'+
+    '<button class="iconbtn" onclick="uAct(\''+u.telegram_id+'\',\'reset_game\')">Сброс игры</button>'+
+    '<button class="iconbtn '+(u.banned?'':'danger')+'" onclick="uAct(\''+u.telegram_id+'\',\''+(u.banned?'unban':'ban')+'\')">'+(u.banned?'✅ Разбанить':'⛔️ Бан')+'</button>'+
+    '<button class="iconbtn danger" onclick="if(confirm(\'Удалить данные пользователя?\'))uAct(\''+u.telegram_id+'\',\'delete\')">🗑 Данные</button></div>';
+  var s=u.stats;
+  document.getElementById('ucard').innerHTML='<div class="card"><div class="padm"><div class="av">'+(u.banned?'⛔️':'🙂')+'</div>'+
+    '<div style="flex:1"><div style="font-weight:700">'+esc2(u.name||'—')+(u.username?' @'+esc2(u.username):'')+'</div>'+
+    '<div class="muted" style="font-size:11px">ID '+u.telegram_id+' · '+fmtDate(u.created_at)+'</div></div>'+
+    '<span class="chip '+(u.access_level==='pro'?'':'')+'">'+u.access_level.toUpperCase()+'</span></div>'+
+    (u.banned?'<div class="banner warn" style="margin-top:10px">Забанен'+(u.ban_reason?': '+esc2(u.ban_reason):'')+'</div>':'')+
+    '<div class="grid" style="margin-top:12px">'+stat(s.saved,'Сохранено',true)+stat(s.referrals,'Рефералов')+stat(s.best_score,'Рекорд')+stat(s.paid_stars,'Оплатил ⭐')+'</div>'+
+    (u.period_end?'<div class="muted" style="margin-top:10px">PRO до '+fmtDate(u.period_end)+'</div>':'')+acts+'</div>'; }
+function uAct(id,action,days){ api('admin_user_action',{telegram_id:Number(id),action:action,days:days}).then(function(r){
+  if(r.error){ toast(r.error); return; } toast('Готово'); hap('medium'); if(r.user) renderUserCard(r.user); }).catch(function(e){ toast(e.message); }); }
+
+// ── broadcast ──
+function secBroadcast(){ admBody('<div class="card"><h2><span class="i">📣</span>Рассылка</h2>'+
+  '<label>Кому</label>'+segSelect('bc-seg')+
+  '<label style="margin-top:12px">Текст (можно HTML: &lt;b&gt;жирный&lt;/b&gt;)</label>'+
+  '<textarea id="bc-text" rows="4" style="width:100%;background:var(--elev);border:1px solid var(--bd);color:var(--txt);border-radius:12px;padding:13px;font-family:inherit;font-size:15px;margin-top:8px"></textarea>'+
+  '<button class="btn" style="margin-top:12px" onclick="doBroadcast()">Отправить</button>'+
+  '<div class="muted" style="margin-top:8px">Отправляется сразу, до 500 получателей за раз.</div></div>'); }
+function doBroadcast(){ var seg=document.getElementById('bc-seg').value, text=document.getElementById('bc-text').value.trim();
+  if(!text){ toast('Введите текст'); return; } if(!confirm('Отправить рассылку?')) return;
+  toast('Отправляю…'); api('admin_broadcast',{segment:seg,text:text}).then(function(r){
+    if(r.error){ toast(r.error); return; } toast('Отправлено '+r.sent+' из '+r.total+(r.failed?(' · ошибок '+r.failed):'')); hap('heavy'); }).catch(function(e){ toast(e.message); }); }
+
+// ── payments / refund ──
+function secPayments(){ api('admin_payments').then(function(r){
+  if(r.error){ admBody('<div class="card"><div class="muted">'+esc2(r.error)+'</div></div>'); return; }
+  var canR=ADMP.perms.refund;
+  var h='<div class="card"><h2><span class="i">💳</span>Платежи</h2>'+(r.payments.length?'':'<div class="muted">Платежей пока нет.</div>')+
+    r.payments.map(function(p){
+      var rf=(canR&&p.status==='paid')?'<button class="iconbtn danger" onclick="doRefund(\''+esc2(p.charge)+'\')">Возврат</button>':'';
+      return '<div class="padm"><div style="flex:1"><div style="font-weight:600">'+p.total_amount+' ⭐ · '+esc2(p.purpose||'pro')+'</div>'+
+        '<div class="muted" style="font-size:11px">'+esc2(p.name||('ID '+p.tg))+' · '+fmtDate(p.paid_at)+' · '+esc2(p.status)+'</div></div>'+rf+'</div>'; }).join('')+'</div>';
+  admBody(h);
+}).catch(function(e){ toast(e.message); }); }
+function doRefund(charge){ if(!confirm('Вернуть Stars за этот платёж?')) return;
+  api('admin_refund',{charge_id:charge}).then(function(r){ if(r.error){ toast(r.error); return; } toast('Возврат выполнен'); hap('heavy'); secPayments(); }).catch(function(e){ toast(e.message); }); }
+
+// ── promo ──
+function secPromo(){ api('admin_promo_list').then(function(r){
+  if(r.error){ admBody('<div class="card"><div class="muted">'+esc2(r.error)+'</div></div>'); return; }
+  var h='<div class="card"><h2><span class="i">🎟</span>Новый промокод</h2>'+
+    '<label>Код (пусто = случайный)</label><input id="pc-code" placeholder="SPYX2026" style="text-transform:uppercase">'+
+    '<label>Дней PRO</label><input id="pc-days" inputmode="numeric" value="7">'+
+    '<label>Лимит активаций (0 = без лимита)</label><input id="pc-max" inputmode="numeric" value="0">'+
+    '<label>Срок жизни, дней (0 = бессрочно)</label><input id="pc-exp" inputmode="numeric" value="0">'+
+    '<button class="btn" style="margin-top:12px" onclick="makePromo()">Создать код</button></div>'+
+    '<div class="card"><h2><span class="i">📋</span>Коды</h2>'+(r.promos.length?'':'<div class="muted">Пока нет кодов.</div>')+
+    r.promos.map(function(p){ return '<div class="padm"><div style="flex:1"><div style="font-weight:700;color:var(--acc2)">'+esc2(p.code)+'</div>'+
+      '<div class="muted" style="font-size:11px">'+p.days+'д · '+p.uses+'/'+(p.max_uses||'∞')+(p.expires_at?(' · до '+fmtDate(p.expires_at)):'')+'</div></div>'+
+      '<button class="iconbtn danger" onclick="delPromo(\''+esc2(p.code)+'\')">Удалить</button></div>'; }).join('')+'</div>';
+  admBody(h);
+}).catch(function(e){ toast(e.message); }); }
+function makePromo(){ api('admin_promo_create',{code:document.getElementById('pc-code').value.trim(),days:Number(document.getElementById('pc-days').value),
+  max_uses:Number(document.getElementById('pc-max').value),expires_days:Number(document.getElementById('pc-exp').value)}).then(function(r){
+  if(r.error){ toast(r.error); return; } toast('Код создан: '+r.code); hap('heavy'); secPromo(); }).catch(function(e){ toast(e.message); }); }
+function delPromo(code){ if(!confirm('Удалить код '+code+'?')) return; api('admin_promo_delete',{code:code}).then(function(r){ if(r.error){toast(r.error);return;} toast('Удалён'); secPromo(); }).catch(function(e){ toast(e.message); }); }
+
+// ── bulk ──
+function secBulk(){ admBody('<div class="card"><h2><span class="i">🎁</span>Массовое начисление PRO</h2>'+
+  '<label>Кому</label>'+segSelect('bk-seg')+'<label style="margin-top:12px">Дней</label><input id="bk-days" inputmode="numeric" value="3">'+
+  '<button class="btn" style="margin-top:12px" onclick="doBulk()">Начислить всем</button>'+
+  '<div class="muted" style="margin-top:8px">Добавит дни к текущему сроку каждому в выбранном сегменте.</div></div>'); }
+function doBulk(){ var seg=document.getElementById('bk-seg').value, days=Number(document.getElementById('bk-days').value);
+  if(!confirm('Начислить '+days+' дн. сегменту «'+seg+'»?')) return;
+  api('admin_bulk',{segment:seg,days:days}).then(function(r){ if(r.error){toast(r.error);return;} toast('Начислено '+r.count+' польз.'); hap('heavy'); }).catch(function(e){ toast(e.message); }); }
+
+// ── config ──
+function secConfig(){ api('admin_config_get').then(function(r){
+  if(r.error){ admBody('<div class="card"><div class="muted">'+esc2(r.error)+'</div></div>'); return; }
+  var c=r.config, pr=c.pricing||{}, th=c.theme||{}, bn=c.banner||{}, fl=c.flash||{}, mt=c.maintenance||{};
+  admBody(
+   '<div class="card"><h2><span class="i">💰</span>Цены</h2>'+
+    '<label>Цена PRO (⭐)</label><input id="cf-price" inputmode="numeric" value="'+(pr.pro_price||150)+'">'+
+    '<label>Дней в PRO</label><input id="cf-pdays" inputmode="numeric" value="'+(pr.pro_days||30)+'">'+
+    '<label>Дней триала</label><input id="cf-trial" inputmode="numeric" value="'+(pr.trial_days||7)+'">'+
+    '<button class="btn sec" style="margin-top:12px" onclick="saveCfg(\'pricing\',{pro_price:+v(\'cf-price\'),pro_days:+v(\'cf-pdays\'),trial_days:+v(\'cf-trial\')})">Сохранить цены</button></div>'+
+   '<div class="card"><h2><span class="i">🎨</span>Тема</h2>'+
+    '<label>Основной цвет</label><input id="cf-acc" value="'+(th.acc||'#8065FF')+'">'+
+    '<label>Акцентный цвет</label><input id="cf-acc2" value="'+(th.acc2||'#24D6C3')+'">'+
+    '<button class="btn sec" style="margin-top:12px" onclick="saveCfg(\'theme\',{acc:v(\'cf-acc\'),acc2:v(\'cf-acc2\')})">Сохранить тему</button></div>'+
+   '<div class="card"><h2><span class="i">📢</span>Баннер-объявление</h2>'+
+    '<label class="chk"><input type="checkbox" id="cf-bon" '+(bn.on?'checked':'')+'><div>Показывать баннер</div></label>'+
+    '<label>Текст</label><input id="cf-btext" value="'+esc2(bn.text||'')+'">'+
+    '<button class="btn sec" style="margin-top:12px" onclick="saveCfg(\'banner\',{on:ck(\'cf-bon\'),text:v(\'cf-btext\'),kind:\'info\'})">Сохранить баннер</button></div>'+
+   '<div class="card"><h2><span class="i">🔥</span>Флеш-распродажа</h2>'+
+    '<label class="chk"><input type="checkbox" id="cf-fon" '+(fl.on?'checked':'')+'><div>Акция активна</div></label>'+
+    '<label>Скидка, %</label><input id="cf-fpct" inputmode="numeric" value="'+(fl.pct||0)+'">'+
+    '<label>Текст акции</label><input id="cf-ftext" value="'+esc2(fl.text||'')+'">'+
+    '<label>Длится часов (0 = бессрочно)</label><input id="cf-fhrs" inputmode="numeric" value="0">'+
+    '<button class="btn sec" style="margin-top:12px" onclick="saveFlash()">Сохранить акцию</button></div>'+
+   '<div class="card"><h2><span class="i">🛠</span>Режим обслуживания</h2>'+
+    '<label class="chk"><input type="checkbox" id="cf-mon" '+(mt.on?'checked':'')+'><div>Включить режим обслуживания</div></label>'+
+    '<label>Сообщение</label><input id="cf-mtext" value="'+esc2(mt.text||'')+'">'+
+    '<button class="btn sec" style="margin-top:12px" onclick="saveCfg(\'maintenance\',{on:ck(\'cf-mon\'),text:v(\'cf-mtext\')})">Сохранить</button></div>');
+}).catch(function(e){ toast(e.message); }); }
+function v(id){ return document.getElementById(id).value.trim(); }
+function ck(id){ return document.getElementById(id).checked; }
+function saveCfg(key,val){ api('admin_config_set',{key:key,value:val}).then(function(r){ if(r.error){toast(r.error);return;} toast('Сохранено'); hap('medium'); }).catch(function(e){ toast(e.message); }); }
+function saveFlash(){ var hrs=Number(v('cf-fhrs')); var ends=hrs>0?new Date(Date.now()+hrs*3600000).toISOString():null;
+  saveCfg('flash',{on:ck('cf-fon'),pct:Number(v('cf-fpct')),text:v('cf-ftext'),ends_at:ends}); }
+
+// ── log ──
+function secLog(){ api('admin_log').then(function(r){
+  if(r.error){ admBody('<div class="card"><div class="muted">'+esc2(r.error)+'</div></div>'); return; }
+  admBody('<div class="card"><h2><span class="i">📜</span>Журнал действий админов</h2>'+(r.log.length?'':'<div class="muted">Пусто.</div>')+
+    r.log.map(function(x){ return '<div class="li"><div class="nm">'+esc2(x.action)+(x.target?(' → '+esc2(x.target)):'')+'<div class="muted" style="font-size:11px">admin '+esc2(x.actor_tg)+'</div></div><div class="muted" style="font-size:11px">'+fmtDate(x.created_at)+'</div></div>'; }).join('')+'</div>');
+}).catch(function(e){ toast(e.message); }); }
+
+// ── export ──
+function secExport(){ admBody('<div class="card"><h2><span class="i">📤</span>Экспорт в CSV</h2>'+
+  '<div class="muted">Файл придёт вам в бот @spyx_uzbot.</div>'+
+  '<button class="btn" style="margin-top:12px" onclick="doExport(\'users\')">Выгрузить пользователей</button>'+
+  '<button class="btn sec" style="margin-top:10px" onclick="doExport(\'payments\')">Выгрузить платежи</button></div>'); }
+function doExport(kind){ toast('Готовлю файл…'); api('admin_export',{kind:kind}).then(function(r){ if(r.error){toast(r.error);return;} toast('Отправлено в бота: '+r.rows+' строк'); hap('heavy'); }).catch(function(e){ toast(e.message); }); }
+
+// ── admins ──
+function secAdmins(){ admBody('<div class="card"><h2><span class="i">👥</span>Администраторы</h2><div id="adm-list"><div class="skel"></div></div></div>'+
+  '<div class="card"><h2><span class="i">➕</span>Добавить / изменить админа</h2>'+
+  '<label>Telegram ID</label><input id="adm-new-id" inputmode="numeric" placeholder="123456789">'+
+  '<label style="margin-top:12px">Быстрый набор прав</label><div class="seg" id="preset-seg">'+
+  Object.keys(PRESETS).map(function(n){ return '<button onclick="applyPreset(\''+n+'\')">'+n+'</button>'; }).join('')+'</div>'+
+  '<label style="margin-top:12px">Права доступа</label>'+
+  PERM_KEYS.map(function(x){ return '<label class="chk"><input type="checkbox" id="perm-'+x[0]+'"><div><div>'+x[1]+'</div><div class="d">'+x[2]+'</div></div></label>'; }).join('')+
+  '<button class="btn" style="margin-top:14px" onclick="addAdmin()">Сохранить админа</button>'+
+  '<div class="muted" style="margin-top:8px">Человек должен хотя бы раз нажать Start в боте. Чтобы изменить права — впишите тот же ID и отметьте нужное.</div></div>');
+  loadAdminList(); }
+function applyPreset(n){ var ks=PRESETS[n]||[]; PERM_KEYS.forEach(function(x){ var c=document.getElementById('perm-'+x[0]); if(c) c.checked=ks.indexOf(x[0])>=0; }); hap('light'); toast('Набор «'+n+'»'); }
+function segSelect(id){ return '<select id="'+id+'"><option value="all">Все</option><option value="pro">PRO</option><option value="trial">Trial</option><option value="free">Free</option><option value="active">Активные (14д)</option></select>'; }
 
 function loadAdminList(){ api('admin_list_admins').then(function(r){
   var el=document.getElementById('adm-list'); if(!el) return;
