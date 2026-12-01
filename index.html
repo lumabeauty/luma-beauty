@@ -108,9 +108,33 @@
   .fade{animation:fade .3s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
   .pbar{height:6px;background:var(--elev);border-radius:999px;overflow:hidden;margin-top:10px}
   .pbar>i{display:block;height:100%;background:var(--grad);border-radius:999px;transition:width .5s ease}
+  /* admin */
+  .chk{display:flex;align-items:center;gap:10px;padding:11px 12px;margin-top:8px;background:var(--elev);
+    border:1px solid var(--bd);border-radius:12px;cursor:pointer;font-size:14px;user-select:none}
+  .chk input{width:auto;margin:0;flex:0 0 auto;width:20px;height:20px;accent-color:var(--acc)}
+  .chk .d{font-size:11px;color:var(--txt2)}
+  .chip{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;margin:3px 4px 0 0;
+    background:rgba(128,101,255,.15);border:1px solid var(--acc);color:#cdbfff}
+  .chip.sup{background:rgba(244,184,96,.15);border-color:var(--warn);color:#f7d9a6}
+  .padm{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--bd)}
+  .padm:last-child{border-bottom:0}
+  .padm .av{width:36px;height:36px;flex:0 0 36px;border-radius:50%;background:var(--grad);display:flex;
+    align-items:center;justify-content:center;font-weight:800;color:#09111a}
+  .iconbtn{background:var(--elev);border:1px solid var(--bd);color:var(--txt);border-radius:10px;
+    padding:8px 10px;font-size:13px;cursor:pointer;flex:0 0 auto}
+  .iconbtn.danger{color:var(--err);border-color:rgba(255,96,125,.4)}
+  /* boot loader */
+  #boot{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:18px;transition:opacity .4s ease}
+  #boot.hide{opacity:0;pointer-events:none}
+  #boot .spin{width:46px;height:46px;border-radius:50%;border:3px solid var(--elev);border-top-color:var(--acc);animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  #boot .bt{font-size:15px;font-weight:700;letter-spacing:1px}
+  #boot .bs{font-size:12px;color:var(--txt2)}
 </style>
 </head>
 <body>
+<div id="boot"><div class="spin"></div><div class="bt">SPY X</div><div class="bs">Загрузка…</div></div>
 <svg width="0" height="0"><defs>
   <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8065FF"/><stop offset="1" stop-color="#24D6C3"/></linearGradient>
   <linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8065FF"/><stop offset="1" stop-color="#24D6C3"/></linearGradient>
@@ -198,12 +222,7 @@
 
   <!-- ADMIN -->
   <section id="v-admin" class="view hidden">
-    <div class="card"><h2><span class="i">🛡</span>Админ-панель</h2><div id="adm"><div class="skel"></div><div class="skel"></div></div></div>
-    <div class="card"><h2><span class="i">🎁</span>Выдать PRO</h2>
-      <label>Telegram ID пользователя</label><input id="adm-id" inputmode="numeric" placeholder="123456789">
-      <label>Дней</label><input id="adm-days" inputmode="numeric" placeholder="30" value="30">
-      <button class="btn" style="margin-top:14px" onclick="adminGrant()">Начислить</button></div>
-    <div class="card"><h2><span class="i">📜</span>Последние события</h2><div id="adm-log"><div class="skel"></div></div></div>
+    <div id="adm-root"><div class="card"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
   </section>
 </div>
 
@@ -304,13 +323,22 @@ function render(){
     seg.appendChild(b);
   });
   document.getElementById('g-best').textContent=d.game.best_score;
-  buildTabs(d.is_admin);
+  buildTabs(d.is_admin || d.can_claim_admin);
   document.getElementById('tab-home').classList.add('on');
 }
 function stat(v,l,ac){ return '<div class="stat"><div class="v'+(ac?' ac':'')+'">'+v+'</div><div class="l">'+l+'</div></div>'; }
 
+function hideBoot(){ var b=document.getElementById('boot'); if(b){ b.classList.add('hide'); setTimeout(function(){ b.style.display='none'; },450); } }
+function bootError(msg){ var b=document.getElementById('boot'); if(!b) return;
+  b.innerHTML='<div style="font-size:40px">🛡</div><div class="bt">SPY X</div>'+
+    '<div class="bs" style="max-width:280px;text-align:center;line-height:1.5">'+msg+'</div>'+
+    '<button class="btn" style="width:auto;padding:12px 22px" onclick="location.reload()">↻ Повторить</button>'; }
 function load(){
-  api('dashboard').then(function(d){ D=d; render(); }).catch(function(e){ toast(e.message); });
+  api('dashboard').then(function(d){ D=d; render(); hideBoot(); })
+  .catch(function(e){
+    if(/unauthorized/i.test(e.message||'')) bootError('Откройте приложение внутри Telegram — через кнопку меню бота @spyx_uzbot.');
+    else bootError('Не удалось загрузить: '+(e.message||'ошибка')+'.');
+  });
 }
 
 // referral actions
@@ -346,26 +374,123 @@ function loadLeaderboard(){ api('leaderboard').then(function(r){
 }).catch(function(){}); }
 function escapeHtml(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 
-// admin
-function loadAdmin(){ api('admin_stats').then(function(r){
-  if(r.error){ document.getElementById('adm').innerHTML='<div class="muted">Доступ только для администратора.</div>'; return; }
-  var s=r.stats;
-  var live = (r.stars_balance_live!=null)? (r.stars_balance_live+' ⭐ (баланс Telegram)') : (r.stars_net+' ⭐ (по платежам)');
-  document.getElementById('adm').innerHTML =
-    '<div class="grid">'+stat(s.users,'Юзеров',true)+stat(s.connected,'Подключено')+
-    stat(s.pro,'PRO')+stat(s.trial,'Trial')+stat(s.referrals,'Рефералов')+stat(s.gifts,'Подарков')+'</div>'+
-    '<div class="card" style="margin:12px 0 0;background:var(--elev)"><h2 style="margin:0 0 6px">💎 Stars</h2>'+
-    '<div style="font-size:22px;font-weight:700" class="v ac">'+live+'</div>'+
-    '<div class="muted">Заработано: '+s.stars_earned+' ⭐ · возвраты: '+s.stars_refunded+' ⭐ · платежей: '+s.payments+'</div></div>'+
-    '<div class="grid" style="margin-top:12px">'+stat(s.deletions,'Удалений')+stat(s.edits,'Правок')+
-    stat(s.cached,'В кэше')+stat(s.deleted_users,'Удал. юзеров')+'</div>';
-  document.getElementById('adm-log').innerHTML = r.recent.map(function(x){
-    return '<div class="li"><div class="nm">'+escapeHtml(x.action)+(x.who?(' · '+escapeHtml(x.who)):'')+'</div><div class="muted" style="font-size:11px">'+fmtDate(x.at)+'</div></div>'; }).join('') || '<div class="muted">Пока пусто.</div>';
+// ─── admin panel ───
+var PERM_KEYS=[['stats','Статистика','Все счётчики и показатели'],['stars','Баланс Stars','Сколько звёзд заработано'],
+  ['grant','Выдавать PRO','Начислять подписку вручную'],['log','Журнал событий','Последние действия'],
+  ['admins','Управление админами','Добавлять и удалять админов']];
+var ADMP=null; // overview cache
+function esc2(s){ return escapeHtml(s==null?'':s); }
+
+function loadAdmin(){
+  var root=document.getElementById('adm-root');
+  root.innerHTML='<div class="card"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
+  api('admin_overview').then(function(o){
+    ADMP=o;
+    if(o.can_claim){
+      root.innerHTML='<div class="card" style="text-align:center">'+
+        '<div style="font-size:40px">🛡</div>'+
+        '<h2 style="justify-content:center">Станьте главным администратором</h2>'+
+        '<div class="muted" style="margin-bottom:14px">Админ-панель ещё ни за кем не закреплена. Нажмите кнопку — и вы станете главным админом с полным доступом. Потом сможете добавлять других админов и настраивать их права.</div>'+
+        '<button class="btn" onclick="claimAdmin()">⭐ Стать главным администратором</button></div>';
+      return;
+    }
+    if(!o.is_admin){
+      root.innerHTML='<div class="card" style="text-align:center"><div style="font-size:36px">🔒</div>'+
+        '<div class="muted" style="margin-top:8px">Эта вкладка доступна только администраторам.</div></div>';
+      return;
+    }
+    renderAdmin(o);
+  }).catch(function(e){ toast(e.message); });
+}
+
+function claimAdmin(){ hap('medium'); api('admin_claim').then(function(r){
+  if(r.ok){ toast('Готово! Вы — главный администратор'); hap('heavy'); }
+  loadAdmin();
 }).catch(function(e){ toast(e.message); }); }
+
+function permChip(k){ var n={stats:'Статистика',stars:'Stars',grant:'PRO',log:'Журнал',admins:'Админы'}[k]; return '<span class="chip">'+n+'</span>'; }
+
+function renderAdmin(o){
+  var p=o.perms, html='';
+  html+='<div class="card"><div class="status"><span class="dot g"></span><span>'+(o.is_super?'Главный администратор':'Администратор')+'</span></div>'+
+    '<div class="muted" style="margin-top:8px">Ваши права: '+(Object.keys(p).filter(function(k){return p[k];}).map(permChip).join('')||'<span class="muted">нет</span>')+'</div></div>';
+  // stats + stars (loaded separately)
+  if(p.stats||p.stars||p.log){ html+='<div class="card" id="adm-stats"><h2><span class="i">📊</span>Статистика</h2><div class="skel"></div><div class="skel"></div></div>'; }
+  // grant PRO
+  if(p.grant){ html+='<div class="card"><h2><span class="i">🎁</span>Выдать PRO</h2>'+
+    '<label>Telegram ID пользователя</label><input id="adm-id" inputmode="numeric" placeholder="123456789">'+
+    '<label>Дней</label><input id="adm-days" inputmode="numeric" placeholder="30" value="30">'+
+    '<button class="btn" style="margin-top:14px" onclick="adminGrant()">Начислить</button></div>'; }
+  // manage admins
+  if(p.admins){ html+='<div class="card"><h2><span class="i">👥</span>Администраторы</h2><div id="adm-list"><div class="skel"></div></div></div>'+
+    '<div class="card"><h2><span class="i">➕</span>Добавить / изменить админа</h2>'+
+    '<label>Telegram ID</label><input id="adm-new-id" inputmode="numeric" placeholder="123456789">'+
+    '<label style="margin-top:12px">Права доступа</label>'+
+    PERM_KEYS.map(function(x){ return '<label class="chk"><input type="checkbox" id="perm-'+x[0]+'"><div><div>'+x[1]+'</div><div class="d">'+x[2]+'</div></div></label>'; }).join('')+
+    '<button class="btn" style="margin-top:14px" onclick="addAdmin()">Сохранить админа</button>'+
+    '<div class="muted" style="margin-top:8px">Человек должен хотя бы раз нажать Start в боте. Изменить права существующего — впишите тот же ID и отметьте нужное.</div></div>'; }
+  document.getElementById('adm-root').innerHTML=html;
+  if(p.stats||p.stars||p.log) loadAdminStats();
+  if(p.admins) loadAdminList();
+}
+
+function loadAdminStats(){ api('admin_stats').then(function(r){
+  var el=document.getElementById('adm-stats'); if(!el) return;
+  if(r.error){ el.innerHTML='<h2><span class="i">📊</span>Статистика</h2><div class="muted">'+esc2(r.error)+'</div>'; return; }
+  var h='<h2><span class="i">📊</span>Статистика</h2>';
+  if(r.stars){ var live=(r.stars.live!=null)?(r.stars.live+' ⭐'):(r.stars.net+' ⭐'); var src=(r.stars.live!=null)?'баланс Telegram':'по платежам';
+    h+='<div style="background:var(--elev);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px">'+
+      '<div class="l" style="font-size:11px;color:var(--txt2);text-transform:uppercase;letter-spacing:.4px">💎 Баланс Stars ('+src+')</div>'+
+      '<div class="v ac" style="font-size:30px;font-weight:800">'+live+'</div>'+
+      '<div class="muted">Заработано '+r.stars.earned+' ⭐ · возвраты '+r.stars.refunded+' ⭐ · платежей '+r.stars.payments+'</div></div>'; }
+  if(r.stats){ var s=r.stats;
+    h+='<div class="grid">'+stat(s.users,'Юзеров',true)+stat(s.connected,'Подключено')+stat(s.pro,'PRO')+stat(s.trial,'Trial')+
+      stat(s.referrals,'Рефералов')+stat(s.gifts,'Подарков')+stat(s.deletions,'Удалений')+stat(s.edits,'Правок')+
+      stat(s.cached,'В кэше')+stat(s.deleted_users,'Удал.юзеров')+'</div>'; }
+  if(r.recent && r.recent.length){ h+='<div style="margin-top:12px">'+r.recent.map(function(x){
+    return '<div class="li"><div class="nm">'+esc2(x.action)+(x.who?(' · '+esc2(x.who)):'')+'</div><div class="muted" style="font-size:11px">'+fmtDate(x.at)+'</div></div>'; }).join('')+'</div>'; }
+  el.innerHTML=h;
+}).catch(function(e){ toast(e.message); }); }
+
+function loadAdminList(){ api('admin_list_admins').then(function(r){
+  var el=document.getElementById('adm-list'); if(!el) return;
+  if(r.error){ el.innerHTML='<div class="muted">'+esc2(r.error)+'</div>'; return; }
+  el.innerHTML=r.admins.map(function(a){
+    var perms=a.is_super?'<span class="chip sup">Полный доступ</span>':(Object.keys(a.perms).filter(function(k){return a.perms[k];}).map(permChip).join('')||'<span class="muted">нет прав</span>');
+    var meTag=(String(a.telegram_id)===String(r.me))?' (вы)':'';
+    var rm=a.is_super?'':'<button class="iconbtn danger" onclick="removeAdmin(\''+a.telegram_id+'\')">Удалить</button>';
+    var ed=a.is_super?'':'<button class="iconbtn" onclick="editAdmin(\''+a.telegram_id+'\','+JSON.stringify(JSON.stringify(a.perms))+')">✎</button>';
+    return '<div class="padm"><div class="av">'+(a.is_super?'★':'🛡')+'</div>'+
+      '<div style="flex:1;min-width:0"><div style="font-weight:600">'+esc2(a.name||('ID '+a.telegram_id))+meTag+'</div>'+
+      '<div class="muted" style="font-size:11px">ID '+esc2(a.telegram_id)+'</div><div>'+perms+'</div></div>'+ed+rm+'</div>';
+  }).join('');
+}).catch(function(e){ toast(e.message); }); }
+
+function editAdmin(id, permsJson){ document.getElementById('adm-new-id').value=id;
+  var p={}; try{ p=JSON.parse(permsJson); }catch(e){}
+  PERM_KEYS.forEach(function(x){ var c=document.getElementById('perm-'+x[0]); if(c) c.checked=!!p[x[0]]; });
+  document.getElementById('adm-new-id').scrollIntoView({behavior:'smooth',block:'center'}); hap('light'); }
+
+function collectPerms(){ var p={}; PERM_KEYS.forEach(function(x){ var c=document.getElementById('perm-'+x[0]); p[x[0]]=!!(c&&c.checked); }); return p; }
+
+function addAdmin(){ var id=document.getElementById('adm-new-id').value.trim();
+  if(!id){ toast('Укажите Telegram ID'); return; }
+  var perms=collectPerms();
+  api('admin_add_admin',{telegram_id:Number(id),perms:perms}).then(function(r){
+    if(r.error){ toast(r.error); return; } toast('Админ сохранён'); hap('heavy');
+    document.getElementById('adm-new-id').value=''; PERM_KEYS.forEach(function(x){ var c=document.getElementById('perm-'+x[0]); if(c)c.checked=false; });
+    loadAdminList();
+  }).catch(function(e){ toast(e.message); }); }
+
+function removeAdmin(id){ api('admin_remove_admin',{telegram_id:Number(id)}).then(function(r){
+  if(r.error){ toast(r.error); return; } toast('Админ удалён'); hap('medium'); loadAdminList();
+}).catch(function(e){ toast(e.message); }); }
+
 function adminGrant(){ var id=document.getElementById('adm-id').value.trim(), days=document.getElementById('adm-days').value.trim();
   if(!id||!days){ toast('Укажите ID и дни'); return; }
   api('admin_grant',{telegram_id:Number(id),days:Number(days)}).then(function(r){
-    if(r.error){ toast(r.error); return; } toast('Начислено до '+fmtDate(r.until)); hap('heavy'); loadAdmin();
+    if(r.error){ toast(r.error); return; } toast('Начислено до '+fmtDate(r.until)); hap('heavy');
+    document.getElementById('adm-id').value='';
   }).catch(function(e){ toast(e.message); }); }
 
 // ─── mini game: SPY Catch ───
