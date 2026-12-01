@@ -396,8 +396,37 @@ const AM_I18N = [
   ['Вопросы и ответы', 'FAQ', 'Savol-javoblar', 'Сұрақ-жауап', '자주 묻는 질문'],
   ['Покупки', 'Shopping', 'Xaridlar', 'Сатып алулар', '쇼핑'],
   ['Настройки', 'Settings', 'Sozlamalar', 'Баптаулар', '설정'],
-  ['Помощь', 'Help', 'Yordam', 'Көмек', '도움말']
+  ['Помощь', 'Help', 'Yordam', 'Көмек', '도움말'],
+  ['Напоминания в Telegram', 'Telegram reminders', 'Telegram’da eslatmalar', 'Telegram-дағы еске салулар', '텔레그램 알림'],
+  ['Подключено', 'Connected', 'Ulangan', 'Қосылған', '연결됨'],
+  ['Корзина и заказы', 'Cart & orders', 'Savat va buyurtmalar', 'Себет және тапсырыстар', '장바구니 및 주문'],
+  ['Напомнить о корзине в Telegram', 'Remind me about my cart in Telegram', 'Savat haqida Telegram’da eslatish', 'Себет туралы Telegram-да еске салу', '텔레그램으로 장바구니 알림 받기'],
+  ['Подключите бота — напомним, если забудете оформить заказ', 'Connect the bot and we’ll remind you if you forget to check out', 'Botni ulang — buyurtmani unutsangiz, eslatamiz', 'Ботты қосыңыз — тапсырысты ұмытсаңыз, еске саламыз', '봇을 연결하면 주문을 잊었을 때 알려드려요']
 ];
+LP.tgLinked = false;
+LP.tgCheck = async function () { try { const sbc = W.sb || W.eval('sb'); const { data } = await sbc.rpc('tg_link_status'); LP.tgLinked = !!data } catch (e) { } return LP.tgLinked };
+LP.tgLink = async function () {
+  const win = W.open('about:blank', '_blank');
+  try {
+    const sbc = W.sb || W.eval('sb'); const { data, error } = await sbc.rpc('tg_link_start'); if (error || !data) throw error;
+    const url = 'https://t.me/Luma_cosmeticabot?start=c' + data.token;
+    if (win) win.location.href = url; else location.href = url;
+  } catch (e) { if (win) win.close(); if (typeof toast === 'function') toast('Войдите в аккаунт, чтобы подключить напоминания') }
+};
+/* строка в корзине: подключить напоминания (только вошедшим и ещё не подключившим) */
+LP.cartTgRow = async function () {
+  if (PAGE !== 'index') return;
+  let u = null; try { u = W.eval('user') } catch (e) { }
+  const dr = D.getElementById('dr'); if (!dr || !u) return;
+  if (!(await LP.tgCheck())) {
+    if (D.getElementById('lpTgRem')) return;
+    const tot = dr.querySelector('.tot'); if (!tot) return;
+    const el = D.createElement('button'); el.type = 'button'; el.id = 'lpTgRem'; el.className = 'lp-tgrem';
+    el.innerHTML = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.6 4.3 3.4 10.9c-1.2.5-1.1 1.2-.2 1.5l4.4 1.4 1.7 5.2c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.2-2.1 4.5 3.3c.8.5 1.4.2 1.6-.8l2.9-13.7c.3-1.2-.4-1.8-1.6-1.4Z"/></svg></i><span><b>Напомнить о корзине в Telegram</b><small>Подключите бота — напомним, если забудете оформить заказ</small></span>';
+    el.onclick = () => { LP.tgLink(); el.remove() };
+    tot.before(el);
+  } else { const x = D.getElementById('lpTgRem'); if (x) x.remove() }
+};
 LP.accountMenu = function () {
   if (PAGE !== 'account') return;
   const app = D.getElementById('app'); if (!app) return;
@@ -414,7 +443,8 @@ LP.accountMenu = function () {
       ${row('◎', 'Барабан удачи', { k: 'wheel' }, 'Каждый день')}
       ${row('🧪', 'Тест кожи', { href: 'index.html#skinHelp' })}
       ${row('🎁', 'Подарочные сертификаты', { href: 'gifts.html' })}
-      ${row('📦', 'Отследить заказ', { href: 'track.html' })}</div>
+      ${row('📦', 'Отследить заказ', { href: 'track.html' })}
+      ${app.querySelector('.card.hero') ? row('🔔', 'Напоминания в Telegram', { k: 'tg' }, LP.tgLinked ? 'Подключено' : 'Корзина и заказы') : ''}</div>
       <div class="am-h">Настройки</div><div class="am-box">
       <label class="am-i sw"><i>☾</i><span>Тёмная тема</span><input type="checkbox" data-k="theme"${dark ? ' checked' : ''}><b class="am-sw"></b></label>
       <label class="am-i sw"><i>Aa</i><span>Язык</span><select data-k="lang">${[['ru', 'Русский'], ['uz', 'O‘zbekcha'], ['en', 'English'], ['kk', 'Қазақша'], ['ko', '한국어']].map(o => `<option value="${o[0]}"${o[0] === curL ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></label></div>
@@ -429,6 +459,7 @@ LP.accountMenu = function () {
       const k = b.dataset.k;
       if (k === 'orders') { const o = app.querySelector('.orders'); if (o) o.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
       if (k === 'wheel') { if (W.LumaWheel) LumaWheel.open() }
+      if (k === 'tg') LP.tgLink();
       if (k === 'chat') { const c = D.getElementById('lpChat'); const t = c && c.querySelector('.lp-chb'); if (t) { e.stopPropagation(); t.click() } else location.href = 'https://t.me/Hak1mjon' }
     });
     m.addEventListener('change', e => {
@@ -822,8 +853,9 @@ LP.indexInit = async function () {
   if (sp.get('cat')) LP.setCat(sp.get('cat'));
   if (sp.get('brand')) { try { fB = sp.get('brand') } catch (e) { } const s = D.getElementById('fBrand'); if (s) s.value = sp.get('brand') }
   if (sp.get('q')) { LP.setQ(sp.get('q').toLowerCase()); const s = D.querySelector('.sq'); if (s) s.value = sp.get('q') }
+  if (sp.get('cart')) { let k = 0; sp.get('cart').split(',').forEach(x => { const [id, q] = x.split(':'); const i = P.findIndex(p => String(p.id) === id); const n = Math.max(1, Math.min(99, parseInt(q) || 1)); if (i >= 0) { cart[i] = Math.max(cart[i] || 0, n); k++ } }); if (k) { cartSave(); upd(); setTimeout(() => { const d = D.getElementById('dr'); if (d) d.classList.add('open') }, 300) } }
   if (sp.get('addmany')) { sp.get('addmany').split(',').forEach(id => { const i = P.findIndex(p => String(p.id) === id); if (i >= 0) cart[i] = (cart[i] || 0) + 1 }); (typeof cartSave==='function'?cartSave():LS.set('luma_cart', cart)); upd(); toast('Добавлено в корзину'); D.getElementById('dr').classList.add('open') }
-  if ([...sp.keys()].some(k => ['type', 'concern', 'cat', 'brand', 'q', 'addmany'].includes(k))) { history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => { const c = D.getElementById('catalog'); if (c && location.hash === '#catalog') c.scrollIntoView() }, 400) }
+  if ([...sp.keys()].some(k => ['type', 'concern', 'cat', 'brand', 'q', 'addmany', 'cart'].includes(k))) { history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => { const c = D.getElementById('catalog'); if (c && location.hash === '#catalog') c.scrollIntoView() }, 400) }
   if (location.hash === '#cart') { D.getElementById('dr').classList.add('open'); history.replaceState(null, '', location.pathname) }
   if (location.hash === '#fav' && typeof showFavorites === 'function') { history.replaceState(null, '', location.pathname); setTimeout(() => { try { showFavorites() } catch (e) { } }, 300) }
   LP.syncFilterUI();
@@ -861,6 +893,8 @@ LP.accountExtras = async function () {
 /* ---------- Boot ---------- */
 function boot() {
   LP.utilBar(); LP.headerButtons(); LP.chat(); LP.bottomNav(); LP.footer(); try { LP.accountMenu() } catch (e) { }
+  if (PAGE === 'account') LP.tgCheck().then(ok => { if (ok) D.querySelectorAll('.am-menu [data-k="tg"] small').forEach(x => x.textContent = 'Подключено') });
+  if (PAGE === 'index') { const dr = D.getElementById('dr'); if (dr) new MutationObserver(() => { if (dr.classList.contains('open')) LP.cartTgRow() }).observe(dr, { attributes: true, attributeFilter: ['class'] }) }
   D.addEventListener('lp:shop', () => { LP.paintUtil(); LP.paintCartBars() });
   D.addEventListener('keydown', e => { if (e.key === 'Escape') { LP.closeMega(); LP.closeSheet(); LP.closeSearch() } if ((e.key === '/' && !/input|textarea|select/i.test((D.activeElement || {}).tagName || ''))) { e.preventDefault(); LP.openSearch('') } });
   if (isIndex) LP.indexInit();
