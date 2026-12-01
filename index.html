@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>SPY X</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#090B12; --bg2:#101521; --card:#161D2A; --elev:#1C2534;
+    --txt:#F7F8FC; --txt2:#98A3B5; --acc:#8065FF; --acc2:#24D6C3;
+    --ok:#32C98A; --warn:#F4B860; --err:#FF607D; --bd:#283244;
+    --grad:linear-gradient(135deg,#8065FF 0%,#24D6C3 100%);
+    --r:16px; --sp:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+    font-family:Inter,-apple-system,'SF Pro Text','Segoe UI',Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;overscroll-behavior:none}
+  body{padding-bottom:88px}
+  .wrap{max-width:560px;margin:0 auto;padding:var(--sp)}
+  .hidden{display:none!important}
+  /* header */
+  .hdr{display:flex;align-items:center;gap:12px;padding:8px 0 16px}
+  .mark{width:40px;height:40px;flex:0 0 40px}
+  .hdr h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.5px}
+  .hdr .sub{font-size:12px;color:var(--txt2);margin-top:2px}
+  .badge{margin-left:auto;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--bd)}
+  .badge.pro{background:rgba(128,101,255,.15);border-color:var(--acc);color:#cdbfff}
+  .badge.trial{background:rgba(36,214,195,.12);border-color:var(--acc2);color:#9ff0e7}
+  .badge.free{color:var(--txt2)}
+  /* cards */
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);
+    padding:var(--sp);margin-bottom:14px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px rgba(0,0,0,.28)}
+  .card h2{font-size:15px;margin:0 0 12px;font-weight:600}
+  .card h2 .i{opacity:.8;margin-right:6px}
+  .muted{color:var(--txt2);font-size:13px;line-height:1.5}
+  /* status pill */
+  .status{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+  .dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px;box-shadow:0 0 12px currentColor}
+  .dot.g{color:var(--ok);background:var(--ok)} .dot.y{color:var(--warn);background:var(--warn)}
+  .dot.r{color:var(--err);background:var(--err)} .dot.n{color:var(--txt2);background:var(--txt2);box-shadow:none}
+  /* stat grid */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:var(--elev);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
+  .stat .v{font-size:22px;font-weight:700}
+  .stat .l{font-size:11px;color:var(--txt2);margin-top:2px;text-transform:uppercase;letter-spacing:.4px}
+  .stat .v.ac{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  /* buttons */
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;cursor:pointer;
+    padding:15px;border-radius:14px;font-size:15px;font-weight:600;color:#fff;background:var(--grad);
+    transition:transform .12s ease,opacity .12s ease}
+  .btn:active{transform:scale(.98)} .btn[disabled]{opacity:.5;pointer-events:none}
+  .btn.sec{background:var(--elev);border:1px solid var(--bd);color:var(--txt)}
+  .btn.ghost{background:transparent;border:1px solid var(--bd);color:var(--txt)}
+  .btn.sm{padding:11px;font-size:14px}
+  .row{display:flex;gap:10px}
+  /* referral progress ring */
+  .ring-wrap{display:flex;align-items:center;gap:16px}
+  .ring{width:96px;height:96px;flex:0 0 96px}
+  .ring .track{stroke:var(--elev)} .ring .fill{stroke:url(#rg);stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+  .ring-c{font-size:26px;font-weight:700} .ring-s{font-size:11px;fill:var(--txt2)}
+  .copy{display:flex;gap:8px;align-items:center;background:var(--elev);border:1px solid var(--bd);
+    border-radius:12px;padding:12px 14px;margin-top:6px}
+  .copy code{font-size:12px;color:var(--acc2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+  /* inputs */
+  input,select{width:100%;background:var(--elev);border:1px solid var(--bd);color:var(--txt);
+    border-radius:12px;padding:13px 14px;font-size:15px;font-family:inherit;margin-top:8px}
+  input::placeholder{color:#5c6678}
+  label{font-size:12px;color:var(--txt2);display:block;margin-top:12px}
+  .seg{display:flex;gap:8px;margin-top:8px}
+  .seg button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--elev);
+    color:var(--txt);font-weight:600;font-size:13px;cursor:pointer}
+  .seg button.on{background:rgba(128,101,255,.18);border-color:var(--acc);color:#cdbfff}
+  /* list */
+  .li{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--bd);font-size:14px}
+  .li:last-child{border-bottom:0}
+  .li .rk{width:24px;color:var(--txt2);font-weight:700;text-align:center}
+  .li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .li .sc{font-weight:700;color:var(--acc2)}
+  .li.me{background:rgba(128,101,255,.08);margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:8px}
+  /* game */
+  #arena{position:relative;height:340px;background:radial-gradient(120% 90% at 50% 0,#141b29 0,#0b0f17 100%);
+    border:1px solid var(--bd);border-radius:16px;overflow:hidden;touch-action:none}
+  .orb{position:absolute;width:56px;height:56px;border-radius:50%;background:var(--grad);display:flex;
+    align-items:center;justify-content:center;font-weight:800;color:#09111a;box-shadow:0 0 24px rgba(128,101,255,.6);
+    transform:scale(0);animation:pop .18s ease forwards;cursor:pointer;user-select:none}
+  .orb.bad{background:linear-gradient(135deg,#FF607D,#F4B860);box-shadow:0 0 24px rgba(255,96,125,.6)}
+  @keyframes pop{to{transform:scale(1)}}
+  .gstat{display:flex;justify-content:space-around;margin:12px 0}
+  .gstat div{text-align:center} .gstat .v{font-size:24px;font-weight:700} .gstat .l{font-size:11px;color:var(--txt2)}
+  .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+  /* tabbar */
+  .tabbar{position:fixed;left:0;right:0;bottom:0;background:rgba(13,17,26,.92);backdrop-filter:blur(12px);
+    border-top:1px solid var(--bd);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:50}
+  .tab{flex:1;background:0;border:0;color:var(--txt2);display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:6px 2px;font-size:10px;font-weight:600;cursor:pointer}
+  .tab svg{width:22px;height:22px}
+  .tab.on{color:var(--txt)} .tab.on svg{stroke:url(#tg)}
+  /* toast + skeleton */
+  #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);opacity:0;
+    background:var(--elev);border:1px solid var(--bd);color:var(--txt);padding:12px 18px;border-radius:12px;
+    font-size:14px;z-index:100;transition:all .25s ease;max-width:90%;text-align:center;pointer-events:none}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .skel{background:linear-gradient(90deg,#141b29,#1b2334,#141b29);background-size:200% 100%;
+    animation:sh 1.2s infinite;border-radius:8px;height:14px;margin:8px 0}
+  @keyframes sh{to{background-position:-200% 0}}
+  .fade{animation:fade .3s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .pbar{height:6px;background:var(--elev);border-radius:999px;overflow:hidden;margin-top:10px}
+  .pbar>i{display:block;height:100%;background:var(--grad);border-radius:999px;transition:width .5s ease}
+</style>
+</head>
+<body>
+<svg width="0" height="0"><defs>
+  <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8065FF"/><stop offset="1" stop-color="#24D6C3"/></linearGradient>
+  <linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8065FF"/><stop offset="1" stop-color="#24D6C3"/></linearGradient>
+</defs></svg>
+
+<div class="wrap">
+  <div class="hdr">
+    <svg class="mark" viewBox="0 0 512 512" aria-hidden="true">
+      <g stroke="url(#rg)" stroke-width="44" stroke-linecap="round">
+        <line x1="130" y1="130" x2="196" y2="196"/><line x1="382" y1="130" x2="316" y2="196"/>
+        <line x1="130" y1="382" x2="196" y2="316"/><line x1="382" y1="382" x2="316" y2="316"/></g>
+      <path d="M188 256 Q256 196 324 256 Q256 316 188 256 Z" fill="none" stroke="#F7F8FC" stroke-width="12" stroke-linejoin="round"/>
+      <circle cx="256" cy="256" r="20" fill="#24D6C3"/>
+    </svg>
+    <div><h1>SPY X</h1><div class="sub" id="hi">Загрузка…</div></div>
+    <div class="badge free" id="plan">—</div>
+  </div>
+
+  <!-- HOME -->
+  <section id="v-home" class="view">
+    <div class="card"><div class="status" id="prot"><span class="dot n"></span><span>Загрузка…</span></div>
+      <div class="muted" id="prot-sub" style="margin-top:10px"></div></div>
+    <div class="grid" id="stats">
+      <div class="stat"><div class="v skel"></div></div><div class="stat"><div class="v skel"></div></div>
+      <div class="stat"><div class="v skel"></div></div><div class="stat"><div class="v skel"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h2><span class="i">⚡</span>Быстрые действия</h2>
+      <div class="row"><button class="btn sec sm" onclick="go('ref')">👥 Пригласить</button>
+        <button class="btn sec sm" onclick="go('pro')">⭐ PRO</button>
+        <button class="btn sec sm" onclick="go('game')">🎮 Игра</button></div></div>
+  </section>
+
+  <!-- REFERRALS -->
+  <section id="v-ref" class="view hidden">
+    <div class="card"><h2><span class="i">🎁</span>Приведи 3 друга — получи 7 дней PRO</h2>
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 120 120">
+          <circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="12"/>
+          <circle class="fill" id="ring" cx="60" cy="60" r="52" fill="none" stroke-width="12"
+            stroke-dasharray="326.7" stroke-dashoffset="326.7" transform="rotate(-90 60 60)"/>
+          <text class="ring-c" x="60" y="56" text-anchor="middle" fill="#F7F8FC" id="ring-n">0</text>
+          <text class="ring-s" x="60" y="76" text-anchor="middle" id="ring-s">из 3</text>
+        </svg>
+        <div><div style="font-size:15px;font-weight:600" id="ref-head">—</div>
+          <div class="muted" id="ref-sub" style="margin-top:4px"></div></div>
+      </div>
+      <div class="copy"><code id="ref-link">—</code>
+        <button class="btn sm" style="width:auto;padding:8px 14px" onclick="copyLink()">Копировать</button></div>
+      <button class="btn" style="margin-top:10px" onclick="shareLink()">📤 Поделиться ссылкой</button>
+    </div>
+    <div class="card"><h2><span class="i">ℹ️</span>Как это работает</h2>
+      <div class="muted">1. Отправьте свою ссылку друзьям.<br>2. Друг открывает её и нажимает Start в боте.<br>
+        3. За каждые 3 новых друга вам автоматически добавляется 7 дней PRO.</div></div>
+  </section>
+
+  <!-- PRO / GIFT -->
+  <section id="v-pro" class="view hidden">
+    <div class="card"><h2><span class="i">⭐</span>SPY X PRO</h2>
+      <div class="status" id="pro-state"><span class="dot n"></span><span>—</span></div>
+      <div class="muted" id="pro-until" style="margin-top:8px"></div>
+      <button class="btn" style="margin-top:14px" id="buy" onclick="buyPro()">Купить PRO · 150 ⭐ / 30 дней</button>
+      <div class="muted" style="margin-top:8px;text-align:center">Оплата звёздами Telegram. Автосписаний нет.</div>
+    </div>
+    <div class="card"><h2><span class="i">🎀</span>Подарить подписку</h2>
+      <div class="muted">Оплатите PRO для друга. Пришлём ссылку — друг откроет её и получит подписку.</div>
+      <div class="seg" id="gift-seg"></div>
+      <label>Telegram ID получателя — необязательно (если пусто, подарит любой по ссылке)</label>
+      <input id="gift-id" inputmode="numeric" placeholder="например 123456789">
+      <button class="btn" style="margin-top:14px" id="gift-btn" onclick="buyGift()">Оформить подарок</button>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="v-game" class="view hidden">
+    <div class="card"><h2><span class="i">🎯</span>SPY Catch</h2>
+      <div class="muted">Лови фиолетовые цели, не задевай красные. 30 секунд.</div>
+      <div class="gstat"><div><div class="v" id="g-score">0</div><div class="l">Очки</div></div>
+        <div><div class="v" id="g-time">30</div><div class="l">Секунды</div></div>
+        <div><div class="v" id="g-best">0</div><div class="l">Рекорд</div></div></div>
+      <div id="arena"><div class="center" id="g-start">
+        <button class="btn" style="width:auto;padding:14px 28px" onclick="startGame()">▶ Играть</button></div></div>
+    </div>
+    <div class="card"><h2><span class="i">🏆</span>Таблица лидеров</h2><div id="lb"><div class="skel"></div><div class="skel"></div></div></div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="v-admin" class="view hidden">
+    <div class="card"><h2><span class="i">🛡</span>Админ-панель</h2><div id="adm"><div class="skel"></div><div class="skel"></div></div></div>
+    <div class="card"><h2><span class="i">🎁</span>Выдать PRO</h2>
+      <label>Telegram ID пользователя</label><input id="adm-id" inputmode="numeric" placeholder="123456789">
+      <label>Дней</label><input id="adm-days" inputmode="numeric" placeholder="30" value="30">
+      <button class="btn" style="margin-top:14px" onclick="adminGrant()">Начислить</button></div>
+    <div class="card"><h2><span class="i">📜</span>Последние события</h2><div id="adm-log"><div class="skel"></div></div></div>
+  </section>
+</div>
+
+<nav class="tabbar" id="tabbar"></nav>
+<div id="toast"></div>
+
+<script>
+var API_BASE = 'https://yfqqhhrltfucespartal.supabase.co/functions/v1/spyx-miniapp';
+  var WA = window.Telegram ? window.Telegram.WebApp : null;
+var D = null, GIFT = 30;
+
+function hap(t){ try{ WA && WA.HapticFeedback && WA.HapticFeedback.impactOccurred(t||'light'); }catch(e){} }
+function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove('show');},2200); }
+
+function api(action, body){
+  body = body || {}; body.action = action;
+  return fetch(API_BASE, {
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-Telegram-Init-Data': WA ? WA.initData : ''},
+    body: JSON.stringify(body)
+  }).then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||'Ошибка'); return j; }); });
+}
+
+var TABS = [
+  ['home','Главная','M3 12l9-9 9 9M5 10v10h14V10'],
+  ['ref','Друзья','M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8M23 21v-2a4 4 0 0 0-3-3.87'],
+  ['pro','PRO','M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z'],
+  ['game','Игра','M6 11h4M8 9v4M15 12h.01M18 10h.01M17 4a5 5 0 0 1 5 5v1a6 6 0 0 1-11 3H9a6 6 0 0 1-7-6.5A5 5 0 0 1 7 4z']
+];
+function buildTabs(admin){
+  var t = TABS.slice(); if(admin) t.push(['admin','Админ','M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z']);
+  var n = document.getElementById('tabbar'); n.innerHTML='';
+  t.forEach(function(x){
+    var b=document.createElement('button'); b.className='tab'; b.id='tab-'+x[0];
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+x[2]+'"/></svg><span>'+x[1]+'</span>';
+    b.onclick=function(){ go(x[0]); }; n.appendChild(b);
+  });
+}
+function go(v){
+  hap('light');
+  ['home','ref','pro','game','admin'].forEach(function(k){
+    var el=document.getElementById('v-'+k); if(el) el.classList.toggle('hidden', k!==v);
+    var tb=document.getElementById('tab-'+k); if(tb) tb.classList.toggle('on', k===v);
+  });
+  var sec=document.getElementById('v-'+v); if(sec){ sec.classList.remove('fade'); void sec.offsetWidth; sec.classList.add('fade'); }
+  if(v==='game') loadLeaderboard();
+  if(v==='admin') loadAdmin();
+}
+
+function fmtDate(s){ if(!s) return '—'; var d=new Date(s);
+  return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}); }
+function daysLeft(s){ if(!s) return 0; return Math.max(0, Math.ceil((new Date(s)-new Date())/86400000)); }
+
+function render(){
+  var d=D;
+  document.getElementById('hi').textContent = (d.user.name? ('Привет, '+d.user.name) : 'Добро пожаловать');
+  var pb=document.getElementById('plan'); var lvl=d.access_level;
+  pb.className='badge '+lvl; pb.textContent= lvl==='pro'?'PRO': lvl==='trial'?'TRIAL':'FREE';
+
+  // protection
+  var dot=document.querySelector('#prot .dot'), txt=document.querySelector('#prot span:last-child');
+  var cls='n', msg='';
+  if(d.monitoring_paused){ cls='y'; msg='Мониторинг на паузе'; }
+  else if(lvl==='free'){ cls='n'; msg='Нет активной подписки'; }
+  else if(d.stats.connected===0){ cls='y'; msg='Telegram не подключён'; }
+  else { cls='g'; msg='Защита активна'; }
+  dot.className='dot '+cls; txt.textContent=msg;
+  document.getElementById('prot-sub').innerHTML = d.stats.connected>0
+    ? 'SPY X следит за вашими личными чатами и уведомляет об удалениях и правках.'
+    : 'Откройте бота и подключите Telegram, чтобы включить защиту.';
+
+  // stats
+  document.getElementById('stats').innerHTML =
+    stat(d.stats.saved,'Сохранено',true)+stat(d.stats.connected,'Подключения')+
+    stat(d.stats.deletions,'Удалений')+stat(d.stats.edits,'Правок');
+
+  // referral
+  var r=d.referral, done=r.count%3, pct=done/3;
+  document.getElementById('ring-n').textContent=done;
+  document.getElementById('ring').setAttribute('stroke-dashoffset', 326.7*(1-pct));
+  document.getElementById('ref-head').textContent='Приглашено: '+r.count;
+  document.getElementById('ref-sub').textContent='Наград получено: '+r.rewards+' · до награды ещё '+r.to_next_reward+' др.';
+  document.getElementById('ref-link').textContent=r.link;
+
+  // pro
+  var ps=document.querySelector('#pro-state .dot'), pt=document.querySelector('#pro-state span:last-child');
+  ps.className='dot '+(lvl==='free'?'n':'g');
+  pt.textContent= lvl==='pro'?'SPY X PRO активен': lvl==='trial'?'Пробный PRO активен':'Нет подписки';
+  document.getElementById('pro-until').textContent= lvl==='free'?'' : ('Действует до '+fmtDate(d.period_end)+' · осталось '+daysLeft(d.period_end)+' дн.');
+
+  // gift segment
+  var seg=document.getElementById('gift-seg'); seg.innerHTML='';
+  d.pro.gift_options.forEach(function(o){
+    var b=document.createElement('button'); b.textContent=o.months+' мес · '+o.stars+'⭐';
+    b.className=(o.days===GIFT?'on':''); b.onclick=function(){ GIFT=o.days;
+      Array.prototype.forEach.call(seg.children,function(c){c.classList.remove('on');}); b.classList.add('on'); hap('light'); };
+    seg.appendChild(b);
+  });
+  document.getElementById('g-best').textContent=d.game.best_score;
+  buildTabs(d.is_admin);
+  document.getElementById('tab-home').classList.add('on');
+}
+function stat(v,l,ac){ return '<div class="stat"><div class="v'+(ac?' ac':'')+'">'+v+'</div><div class="l">'+l+'</div></div>'; }
+
+function load(){
+  api('dashboard').then(function(d){ D=d; render(); }).catch(function(e){ toast(e.message); });
+}
+
+// referral actions
+function copyLink(){ var t=D.referral.link;
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){toast('Ссылка скопирована');},fallbackCopy.bind(null,t));
+  else fallbackCopy(t); hap('medium'); }
+function fallbackCopy(t){ var i=document.createElement('input'); i.value=t; document.body.appendChild(i); i.select();
+  try{document.execCommand('copy'); toast('Ссылка скопирована');}catch(e){toast('Скопируйте вручную');} i.remove(); }
+function shareLink(){ var url=D.referral.link;
+  var share='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent('Я пользуюсь SPY X — архив Telegram-сообщений. Присоединяйся:');
+  if(WA && WA.openTelegramLink) WA.openTelegramLink(share); else window.open(share,'_blank'); hap('medium'); }
+
+// payments
+function buyPro(){ var b=document.getElementById('buy'); b.disabled=true;
+  api('buy_pro').then(function(r){ openInvoice(r.invoice_link, function(ok){ if(ok){ toast('Оплачено! PRO активирован'); setTimeout(load,1200);} }); })
+  .catch(function(e){ toast(e.message); }).finally(function(){ b.disabled=false; }); }
+function buyGift(){ var id=document.getElementById('gift-id').value.trim(); var b=document.getElementById('gift-btn'); b.disabled=true;
+  var body={days:GIFT}; if(id) body.to_telegram_id=Number(id);
+  api('gift', body).then(function(r){
+    openInvoice(r.invoice_link, function(ok){ if(ok){ hap('heavy');
+      var link=r.claim_link;
+      if(WA && WA.openTelegramLink){ var s='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Дарю тебе SPY X PRO! Открой ссылку, чтобы активировать:'); WA.openTelegramLink(s); }
+      toast('Подарок оплачен! Отправьте ссылку другу'); } });
+  }).catch(function(e){ toast(e.message); }).finally(function(){ b.disabled=false; }); }
+function openInvoice(link, cb){ if(WA && WA.openInvoice){ WA.openInvoice(link, function(st){ cb(st==='paid'); }); }
+  else { window.open(link,'_blank'); cb(false); } }
+
+// leaderboard
+function loadLeaderboard(){ api('leaderboard').then(function(r){
+  var el=document.getElementById('lb'); if(!r.top.length){ el.innerHTML='<div class="muted">Пока никто не играл. Будьте первым!</div>'; return; }
+  el.innerHTML=r.top.map(function(x){ var m=['🥇','🥈','🥉'][x.rank-1]||x.rank;
+    return '<div class="li'+(x.me?' me':'')+'"><div class="rk">'+m+'</div><div class="nm">'+escapeHtml(x.name)+(x.me?' (вы)':'')+'</div><div class="sc">'+x.score+'</div></div>'; }).join('');
+}).catch(function(){}); }
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+// admin
+function loadAdmin(){ api('admin_stats').then(function(r){
+  if(r.error){ document.getElementById('adm').innerHTML='<div class="muted">Доступ только для администратора.</div>'; return; }
+  var s=r.stats;
+  var live = (r.stars_balance_live!=null)? (r.stars_balance_live+' ⭐ (баланс Telegram)') : (r.stars_net+' ⭐ (по платежам)');
+  document.getElementById('adm').innerHTML =
+    '<div class="grid">'+stat(s.users,'Юзеров',true)+stat(s.connected,'Подключено')+
+    stat(s.pro,'PRO')+stat(s.trial,'Trial')+stat(s.referrals,'Рефералов')+stat(s.gifts,'Подарков')+'</div>'+
+    '<div class="card" style="margin:12px 0 0;background:var(--elev)"><h2 style="margin:0 0 6px">💎 Stars</h2>'+
+    '<div style="font-size:22px;font-weight:700" class="v ac">'+live+'</div>'+
+    '<div class="muted">Заработано: '+s.stars_earned+' ⭐ · возвраты: '+s.stars_refunded+' ⭐ · платежей: '+s.payments+'</div></div>'+
+    '<div class="grid" style="margin-top:12px">'+stat(s.deletions,'Удалений')+stat(s.edits,'Правок')+
+    stat(s.cached,'В кэше')+stat(s.deleted_users,'Удал. юзеров')+'</div>';
+  document.getElementById('adm-log').innerHTML = r.recent.map(function(x){
+    return '<div class="li"><div class="nm">'+escapeHtml(x.action)+(x.who?(' · '+escapeHtml(x.who)):'')+'</div><div class="muted" style="font-size:11px">'+fmtDate(x.at)+'</div></div>'; }).join('') || '<div class="muted">Пока пусто.</div>';
+}).catch(function(e){ toast(e.message); }); }
+function adminGrant(){ var id=document.getElementById('adm-id').value.trim(), days=document.getElementById('adm-days').value.trim();
+  if(!id||!days){ toast('Укажите ID и дни'); return; }
+  api('admin_grant',{telegram_id:Number(id),days:Number(days)}).then(function(r){
+    if(r.error){ toast(r.error); return; } toast('Начислено до '+fmtDate(r.until)); hap('heavy'); loadAdmin();
+  }).catch(function(e){ toast(e.message); }); }
+
+// ─── mini game: SPY Catch ───
+var G={on:false,score:0,time:30,timer:null,spawn:null};
+function startGame(){ if(G.on) return; G.on=true; G.score=0; G.time=30;
+  document.getElementById('g-score').textContent=0; document.getElementById('g-time').textContent=30;
+  document.getElementById('g-start').style.display='none';
+  G.timer=setInterval(function(){ G.time--; document.getElementById('g-time').textContent=G.time; if(G.time<=0) endGame(); },1000);
+  loop();
+}
+function loop(){ if(!G.on) return; spawnOrb();
+  var speed=Math.max(420, 1000 - (30-G.time)*22); G.spawn=setTimeout(loop, speed); }
+function spawnOrb(){ var a=document.getElementById('arena'); var bad=Math.random()<0.22;
+  var o=document.createElement('div'); o.className='orb'+(bad?' bad':''); o.textContent=bad?'✕':'X';
+  var s=56, x=Math.random()*(a.clientWidth-s), y=Math.random()*(a.clientHeight-s);
+  o.style.left=x+'px'; o.style.top=y+'px';
+  var life=setTimeout(function(){ o.remove(); }, 900);
+  o.addEventListener('pointerdown', function(ev){ ev.preventDefault(); clearTimeout(life);
+    if(bad){ G.score=Math.max(0,G.score-3); hap('rigid'); flash('#FF607D'); } else { G.score++; hap('light'); }
+    document.getElementById('g-score').textContent=G.score; o.remove(); });
+  a.appendChild(o);
+}
+function flash(c){ var a=document.getElementById('arena'); a.style.boxShadow='inset 0 0 40px '+c; setTimeout(function(){a.style.boxShadow='';},140); }
+function endGame(){ G.on=false; clearInterval(G.timer); clearTimeout(G.spawn);
+  Array.prototype.forEach.call(document.querySelectorAll('.orb'),function(o){o.remove();});
+  var a=document.getElementById('arena'); var st=document.getElementById('g-start');
+  st.innerHTML='<div style="font-size:28px;font-weight:800">'+G.score+' очков</div>'+
+    '<div class="muted">Отличная реакция!</div><button class="btn" style="width:auto;padding:13px 26px" onclick="startGame()">↻ Ещё раз</button>';
+  st.style.display='flex'; hap('heavy');
+  api('score',{score:G.score}).then(function(r){ document.getElementById('g-best').textContent=r.best;
+    toast('Ваш рекорд: '+r.best+' · место #'+r.rank); loadLeaderboard(); if(D) D.game.best_score=r.best; }).catch(function(){});
+}
+
+// boot
+if(WA){ WA.ready(); try{WA.expand();}catch(e){} try{WA.setHeaderColor('#090B12'); WA.setBackgroundColor('#090B12');}catch(e){}
+  try{ WA.enableClosingConfirmation && WA.enableClosingConfirmation(); }catch(e){} }
+buildTabs(false); load();
+</script>
+</body>
+</html>
