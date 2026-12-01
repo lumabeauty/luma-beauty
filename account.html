@@ -157,7 +157,7 @@ out:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="current
 bag:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
 chev:'<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'};
 const ST={new:['Принят','s-new',0],paid:['Оплачен','s-paid',1],shipped:['В пути','s-shipped',2],done:['Доставлен','s-done',3],canceled:['Отменён','s-canceled',-1]};
-const PAY={cash:'Наличными',payme:'Payme',click:'Click'};
+const PAY={cash:'Наличными',payme:'Payme',click:'Click',uzum:'Uzum Bank',nasiya:'Uzum Nasiya (рассрочка)'};
 const TIERS=[{n:'Bronze',c:'b-bronze',from:0,pct:1},{n:'Silver',c:'b-silver',from:5,pct:2},{n:'Gold',c:'b-gold',from:10,pct:3}];
 let S={session:null,profile:null,orders:[],products:{},editName:false,editPass:false,open:{}};
 
@@ -254,7 +254,7 @@ acctSetLang(lang);load();
 </script><script>
 function addrView(a){const L=String(a||'').split('\n').map(x=>x.trim()).filter(Boolean);const url=L.find(x=>/^https?:\/\//.test(x));const rest=L.filter(x=>x!==url).map(x=>x.replace(/^(Самовывоз|Доставка):\s*/,''));return rest.map(x=>esc(x)).join('<br>')+(url?'<br><a href="'+esc(url)+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:#e9faf8;color:#087a72;text-decoration:none;font-size:13px;font-weight:500">📍 '+t('Открыть на карте')+'</a>':'')}
 </script>
-<link rel="stylesheet" href="luma-plus.css?v=11"><script src="luma-plus.js?v=17"></script><script src="i18n-data.js?v=19"></script><script src="i18n.js?v=13"></script>
+<link rel="stylesheet" href="luma-plus.css?v=11"><script src="luma-plus.js?v=18"></script><script src="i18n-data.js?v=20"></script><script src="i18n.js?v=13"></script>
 <script>(function(){const e=window.setLang;window.setLang=l=>{acctSetLang(l);e(l)};})();</script>
 <script src="wheel.js?v=3" defer></script>
 </body></html>

@@ -6,7 +6,7 @@ const esc = (x: unknown) => String(x ?? "").replace(/&/g, "&amp;").replace(/</g,
 const num = (n: unknown) => Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 const money = (n: unknown) => num(n) + " сум";
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
-const PAY: Record<string, string> = { payme: "Payme", click: "Click", cash: "Наличными", card: "Картой" };
+const PAY: Record<string, string> = { payme: "Payme", click: "Click", uzum: "Uzum Bank", nasiya: "Uzum Nasiya (рассрочка)", cash: "Наличными", card: "Картой" };
 
 // deno-lint-ignore no-explicit-any
 function buildOrder(r: any) {
