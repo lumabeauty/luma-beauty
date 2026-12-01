@@ -67,6 +67,16 @@ bot.command('start', async (ctx) => {
   await remember(ctx, { unsubscribed: false, state: null });
   if (isShop(ctx)) await ctx.reply(SHOP_HELP, { parse_mode: 'HTML' });
   const arg = String(ctx.match || '').trim();
+  const lk = arg.match(/^c([a-f0-9]{24})$/);
+  if (lk) {
+    const { data: t } = await sb.from('tg_link_tokens').select('user_id,expires_at').eq('token', lk[1]).maybeSingle();
+    if (t && new Date(t.expires_at) > new Date()) {
+      await sb.from('tg_links').upsert({ user_id: t.user_id, chat_id: ctx.chat.id, linked_at: new Date().toISOString() }, { onConflict: 'user_id' });
+      await sb.from('tg_link_tokens').delete().eq('token', lk[1]);
+      return ctx.reply('🔔 Готово! Аккаунт Luma Beauty подключён.\n\nЕсли оставите товары в корзине и забудете оформить заказ — напомним здесь. Отключить можно командой /stop.', { reply_markup: mainMenu() });
+    }
+    await ctx.reply('Ссылка устарела — откройте «Напоминания в Telegram» на сайте ещё раз.');
+  }
   const m = arg.match(/^o(\d+)_([a-f0-9]{6,32})$/);
   if (m) {
     const id = Number(m[1]);
@@ -217,7 +227,7 @@ async function FAQ(): Promise<Record<string, { t: string; a: string }>> {
   return {
     order: { t: '🛒 Как заказать', a: 'Добавьте товары в корзину на сайте, нажмите «Оформить заказ», войдите по номеру телефона, выберите доставку или самовывоз.\n\nИзменить или отменить заказ можно, пока он не передан в доставку — напишите нам и укажите номер заказа.' },
     deliv: { t: '🚚 Доставка', a: deliv },
-    pay: { t: '💳 Оплата и кешбэк', a: 'Оплата — Payme или Click. Если удобнее другой способ, менеджер уточнит его при подтверждении заказа.\n\nКешбэк с каждого выполненного заказа: 1%, после 5 заказов — 2%, после 10 — 3%. Им можно оплатить до 50% следующей покупки.\n\nПромокод вводится в корзине. Скидки не суммируются — применяется самая выгодная.' },
+    pay: { t: '💳 Оплата и кешбэк', a: 'Оплата — Payme, Click, Uzum Bank или рассрочка Uzum Nasiya (оплата частями). Если удобнее другой способ, менеджер уточнит его при подтверждении заказа.\n\nКешбэк с каждого выполненного заказа: 1%, после 5 заказов — 2%, после 10 — 3%. Им можно оплатить до 50% следующей покупки.\n\nПромокод вводится в корзине. Скидки не суммируются — применяется самая выгодная.' },
     back: { t: '↩️ Возврат и обмен', a: 'Брак или не тот товар — напишите в течение 3 дней после получения (фото + номер заказа), заменим или вернём деньги, доставка за наш счёт.\n\nНевскрытый товар можно вернуть в течение 10 дней, если сохранены упаковка, плёнка и пломбы.\n\nВскрытую косметику и парфюмерию надлежащего качества вернуть нельзя — требование гигиены. Деньги возвращаем тем же способом за 3–10 рабочих дней.' },
     gift: { t: '🎁 Сертификаты', a: 'Сертификат выбирается на странице «Подарки». Код появляется в личном кабинете после оплаты, вводится при оформлении заказа. Тратить можно частями, действует 1 год.' },
     orig: { t: '✅ Оригинальность', a: 'Вся косметика оригинальная: работаем с проверенными поставщиками, у товаров актуальный срок годности.' },
@@ -545,6 +555,32 @@ bot.command('stop', async (ctx) => {
   return ctx.reply('🔕 Вы отписались от акций.');
 });
 
+/* ======================= Брошенная корзина ======================= */
+// Вызывается из базы (remind_abandoned_carts) один раз на корзину: товары, сумма и кнопка «Оформить заказ».
+async function cartRemind(userId: string, chat: number) {
+  const { data: c } = await sb.from('site_carts').select('items').eq('user_id', userId).maybeSingle();
+  const items = (c?.items || {}) as Record<string, number>;
+  const ids = Object.keys(items).map(Number).filter(Boolean);
+  if (!ids.length) return { skipped: 'empty' };
+  const { data: ps } = await sb.from('products').select('id,title,kind,volume,price,discount_percent,image,image_sm,stock').in('id', ids).eq('active', true).gt('price', 0);
+  const list = (ps || []).filter((p: any) => !(p.stock != null && Number(p.stock) <= 0));
+  if (!list.length) return { skipped: 'no products' };
+  const { data: pr } = await sb.from('profiles').select('name').eq('id', userId).maybeSingle();
+  let sum = 0;
+  const rows = list.slice(0, 10).map((p: any) => { const q = Number(items[p.id]) || 1; sum += price(p) * q; return `• ${esc(clip(`${p.kind ? p.kind + ' ' : ''}${p.title}`, 80))}${q > 1 ? ` × ${q}` : ''} — <b>${money(price(p) * q)}</b>`; });
+  if (list.length > 10) list.slice(10).forEach((p: any) => { sum += price(p) * (Number(items[p.id]) || 1); });
+  const name = String(pr?.name || '').trim().split(/\s+/)[0];
+  const head = `🛒 ${name ? esc(name) + ', в' : 'В'}ы оставили товары в корзине`;
+  const more = list.length > 10 ? `\n… и ещё ${list.length - 10}` : '';
+  const text = `${head}\n\n${rows.join('\n')}${more}\n\n💰 Итого: <b>${money(sum)}</b>\n\nКорзина сохранена — оформить можно в пару касаний 👇`;
+  const link = utm(`${SITE}?cart=${list.map((p: any) => `${p.id}:${Number(items[p.id]) || 1}`).join(',')}`, 'abandoned_cart');
+  const kb = new InlineKeyboard().url('🛍 Оформить заказ', link).row().text('❓ Есть вопрос', 'ask:order').row().text('🔕 Не напоминать', 'unsub');
+  const img = list.map((p: any) => p.image_sm || p.image).find((u: string) => u && /^https:/.test(u));
+  if (img && text.length <= 1000) { try { await bot.api.sendPhoto(chat, img, { caption: text, parse_mode: 'HTML', reply_markup: kb }); return { ok: true }; } catch (e) { console.error('cart photo:', (e as any)?.description || String(e)); } }
+  await bot.api.sendMessage(chat, text, { parse_mode: 'HTML', reply_markup: kb, link_preview_options: { is_disabled: true } });
+  return { ok: true };
+}
+
 /* ======================= Ответы магазина и свободный текст ======================= */
 bot.on('message', async (ctx) => {
   // магазин отвечает на вопрос через Reply
@@ -609,6 +645,10 @@ Deno.serve(async (req) => {
       await bot.api.setMyShortDescription('Каталог, акции, статусы заказов и вопросы — Luma Beauty 💄');
       const me = await bot.api.getMe();
       return Response.json({ ok, username: me.username });
+    }
+    if (b.action === 'cart_remind' && b.user_id && b.chat_id) {
+      try { return Response.json(await cartRemind(String(b.user_id), Number(b.chat_id))); }
+      catch (e) { return Response.json({ ok: false, error: (e as any)?.description || String(e) }); }
     }
     if (b.action === 'bc_continue' && b.id) {
       background(runBroadcast(Number(b.id)));
