@@ -170,7 +170,7 @@ LP.rail = function (id, title, sub, items, opt) {
 LP.scrollRail = (id, d) => { const t = D.querySelector('#' + id + ' .lp-track'); if (t) t.scrollBy({ left: d * t.clientWidth * .85, behavior: 'smooth' }) };
 
 /* ---------- Search (live, everywhere) ---------- */
-const POP = ['центелла', 'SPF', 'сыворотка', 'Ottie', 'шампунь', 'крем для глаз', 'кушон', 'набор'];
+const POP = ['подарки', 'центелла', 'SPF', 'сыворотка', 'Ottie', 'шампунь', 'крем для глаз', 'кушон', 'набор'];
 LP.searchFind = async function (q) {
   const list = await LP.products(); q = q.trim().toLowerCase(); if (!q) return { items: [], brands: [], types: [] };
   const words = q.split(/\s+/);
@@ -199,11 +199,16 @@ LP.closeSearch = () => { const o = D.getElementById('lpSearch'); if (o) o.classL
 LP.setQ = function (v) { try { q = v } catch (e) { } };
 LP.searchGo = function (term) {
   term = (term || '').trim(); if (!term) return;
+  if (GIFT_RE.test(term)) { location.href = 'corporate.html'; return }
   const h = store.get('luma_sh', []).filter(x => x !== term); h.unshift(term); store.set('luma_sh', h.slice(0, 6));
   LP.closeSearch();
   if (isIndex && typeof render === 'function') { const s = D.querySelector('.sq'); if (s) s.value = term; LP.setQ(term.toLowerCase()); LP.f = { t: '', sk: '', cn: '', ing: '' }; LP.syncFilterUI(); LP.setCat('Все'); render(); const c = D.getElementById('catalog'); if (c) c.scrollIntoView({ behavior: 'smooth' }) }
   else location.href = 'index.html?q=' + encodeURIComponent(term) + '#catalog';
 };
+/* «подарок», «корпоратив», «sovg'a», «gift»… — сначала показываем подарочные боксы */
+const GIFT_RE = /подар|корпорат|бокс|новогод|новый год|сыйлы|gift|box|podar|korpor|corpor|sov[gʻ'‘’]|yangi yil|선물/i;
+const GIFT_BOX = [['zeitun-liquid-gold', 'Zeitun Liquid Gold', '200 000'], ['sophy-soapy', 'Duft&Doft Sophy Soapy', '350 000'], ['milowi-unni', 'Milowi + UNNI BOMNAL', '400 000'], ['wraith', 'Spectre Wraith', '400 000'], ['zeitun-wedding', 'Zeitun Wedding Day', '700 000']];
+const giftRows = q => GIFT_RE.test(q) ? `<div class="lp-sg"><b>Подарочные боксы</b>${GIFT_BOX.map(g => `<a class="lp-srow" href="corporate.html"><img src="img/corp/${g[0]}.jpg" alt="" loading="lazy"><span>${esc(g[1])}</span><b>${g[2]} сум</b></a>`).join('')}</div><a class="lp-sall" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box" href="corporate.html">Смотреть все боксы</a>` : '';
 LP.drawSearch = async function (q) {
   const box = D.getElementById('lpSres'); if (!box) return;
   if (!q.trim()) {
@@ -216,8 +221,10 @@ LP.drawSearch = async function (q) {
     return;
   }
   const r = await LP.searchFind(q);
+  const gr = giftRows(q);
+  if (gr && !r.items.length && !r.brands.length) { box.innerHTML = gr; return }
   if (!r.items.length && !r.brands.length) { box.innerHTML = `<div class="lp-sempty">По запросу «${esc(q)}» ничего не нашлось. Попробуйте другое слово или <a href="index.html#catalog" onclick="LP.closeSearch()">откройте каталог</a>.</div>`; return }
-  box.innerHTML = (r.brands.length || r.types.length ? `<div class="lp-sg"><b>Бренды и разделы</b><div class="lp-chips">${r.brands.map(b => `<a href="brands.html#${encodeURIComponent(b)}" onclick="LP.closeSearch();LP.goBrand(${esc(JSON.stringify(b))});return false">🏷 ${hl(b, q)}</a>`).join('')}${r.types.map(t => `<button type="button" onclick="LP.closeSearch();LP.goType('${t.k}')">📂 ${hl(t.l, q)}</button>`).join('')}</div></div>` : '') +
+  box.innerHTML = gr + (r.brands.length || r.types.length ? `<div class="lp-sg"><b>Бренды и разделы</b><div class="lp-chips">${r.brands.map(b => `<a href="brands.html#${encodeURIComponent(b)}" onclick="LP.closeSearch();LP.goBrand(${esc(JSON.stringify(b))});return false">🏷 ${hl(b, q)}</a>`).join('')}${r.types.map(t => `<button type="button" onclick="LP.closeSearch();LP.goType('${t.k}')">📂 ${hl(t.l, q)}</button>`).join('')}</div></div>` : '') +
     `<div class="lp-sg"><b>Товары · ${r.items.length}</b>${r.items.slice(0, 7).map(p => LP.sRow(p, q)).join('')}</div>` +
     (r.items.length > 7 ? `<button type="button" class="lp-sall" onclick="LP.searchGo(${esc(JSON.stringify(q))})">Показать все ${r.items.length} товаров →</button>` : '');
 };

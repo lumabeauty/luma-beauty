@@ -32,7 +32,8 @@
     { k: 'ottie-platinum', p: 2000000, c: 'her', t: 'Ottie Platinum Aura', d: 'Платиновая линия: 5 средств для лица' }
   ];
   var TR = [
-    ['Для бизнеса', 'For business', 'Biznes uchun', 'Бизнеске', '기업 선물'],
+    ['Подарочные боксы', 'Gift boxes', 'Sovg‘a to‘plamlari', 'Сыйлық жинақтары', '선물 세트'],
+    ['Для корпоратива', 'Corporate gifts', 'Korporativ uchun', 'Корпоративке', '기업 선물'],
     ['Корпоративные подарки', 'Corporate gifts', 'Korporativ sovg‘alar', 'Корпоративтік сыйлықтар', '기업 선물'],
     ['Подарки для вашей команды', 'Gifts for your team', 'Jamoangiz uchun sovg‘alar', 'Командаңызға сыйлықтар', '팀을 위한 선물'],
     ['Подарки для', 'Gifts for', 'Sovg‘alar', 'Сыйлықтар', '선물'], ['вашей команды', 'your team', 'jamoangiz uchun', 'командаңызға', '우리 팀을 위한'],
@@ -116,7 +117,7 @@
       var msg = 'КОРПОРАТИВНЫЕ ПОДАРКИ\n' + (l.length ? l.join('\n') + '\nИтого: ' + num(t) + ' сум' : 'Боксы не выбраны, нужна помощь с подбором') + (v.message ? '\n\n' + v.message : '');
       var btn = f.querySelector('button[type=submit]'); btn.disabled = true; say('');
       fetch(CFG.SUPABASE_URL + '/rest/v1/partner_requests', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.SUPABASE_KEY, Authorization: 'Bearer ' + CFG.SUPABASE_KEY, Prefer: 'return=minimal' }, body: JSON.stringify({ name: v.name, company: v.company, email: '', phone: v.phone, message: msg.slice(0, 1990) }) })
-        .then(function (r) { if (!r.ok) throw 0; f.reset(); sel = {}; grid(); sum(); say('Спасибо! Заявка отправлена, скоро позвоним.', 'ok') })
+        .then(function (r) { if (!r.ok) throw 0; try { W.ym && ym(114302709, 'reachGoal', 'corp_request') } catch (e) { } f.reset(); sel = {}; grid(); sum(); say('Спасибо! Заявка отправлена, скоро позвоним.', 'ok') })
         .catch(function () { say('Не удалось отправить. Позвоните нам: +998 91 001 01 84', 'er') }).then(function () { btn.disabled = false });
     });
     chips(); grid(); sum();
