@@ -91,7 +91,7 @@
   function paint(el) {
     if (!el || el.nodeType !== 1 || SKIP[el.tagName.toUpperCase()] || el.closest && el.closest('svg')) return;
     if (el.classList && el.classList.contains('luma-theme-btn')) return;
-    if (el.matches && el.matches('aside#dr .buy')) return;
+    if (el.matches && el.matches('aside#dr .buy,.cp-go,.cb-btn,.cp-f button')) return;
     if (H.classList.contains('winter') && el.closest && el.closest('#lpHeroP')) return; // у праздничного баннера свои ночные цвета
     var cs = getComputedStyle(el), set = {};
     var onAcc = false;

@@ -292,6 +292,7 @@ LP.megaHTML = function (list) {
         ${link('sale', 'offers.html', 'Акции и скидки', '')}
         ${link('brand', 'brands.html', 'Бренды A–Я', '')}
         ${link('gift', 'gifts.html', 'Подарки и сертификаты', '')}
+        ${link('set', 'corporate.html', 'Корпоративные подарки', '')}
         ${link('set', 'index.html#bundles', 'Готовые наборы', ' onclick="LP.closeMega()"')}
         ${link('test', '#', 'Тест кожи', ` onclick="LP.closeMega();if(typeof goSkin==='function'){goSkin();return false}location.href='index.html#skinQuiz';return false"`)}
         ${link('blog', 'blog.html', 'Блог о красоте', '')}
@@ -350,6 +351,7 @@ LP.megaMobileHTML = function (list) {
     <div class="mm-more">
       <a href="brands.html"><i>Aa</i><span>Бренды A–Я</span></a>
       <a href="gifts.html"><i>🎁</i><span>Подарки и сертификаты</span></a>
+      <a href="corporate.html"><i>🏢</i><span>Корпоративные подарки</span></a>
       <a href="index.html#bundles" onclick="LP.closeMega()"><i>🧺</i><span>Готовые наборы</span></a>
       <a href="#" onclick="LP.closeMega();if(typeof goSkin==='function'){goSkin();return false}location.href='index.html#skinQuiz';return false"><i>🧪</i><span>Тест кожи</span></a>
       <a href="blog.html"><i>📖</i><span>Блог о красоте</span></a>
@@ -692,7 +694,7 @@ LP.footer = function () {
   const f = D.createElement('section'); f.id = 'lpFoot'; f.className = 'lp-foot';
   f.innerHTML = `<div class="lp-news"><div><b class="serif">Скидки и новинки — первыми</b><span>Подпишитесь: раз в неделю присылаем акции, новинки и советы по уходу. Без спама.</span></div><form onsubmit="LP.subscribe(event)"><input id="lpNl" required minlength="5" maxlength="120" placeholder="Телефон, email или @telegram" autocomplete="email"><button>Подписаться</button></form><p id="lpNlMsg" class="lp-mu"></p></div>
   <div class="lp-why"><div><em>✓</em><b>100% оригинал</b><span>Прямые поставки из Кореи, сертификаты качества</span></div><div><em>💬</em><b>Консультация бесплатно</b><span>Подберём уход под ваш тип кожи в Telegram</span></div><div><em>🚚</em><b>Доставка за 1 день</b><span>По Ташкенту, в регионы — за 1–3 дня</span></div><div><em>✦</em><b>Кешбэк до 3%</b><span>Баллы с каждого заказа на следующие покупки</span></div></div>
-  <div class="lp-fcols"><div><b>Покупателям</b><a href="delivery.html">Доставка и оплата</a><a href="track.html">Отследить заказ</a><a href="faq.html#returns">Возврат и обмен</a><a href="faq.html">Вопросы и ответы</a></div><div><b>Магазин</b><a href="index.html#catalog">Каталог</a><a href="brands.html">Бренды</a><a href="offers.html">Акции</a><a href="gifts.html">Подарочные сертификаты</a></div><div><b>Luma Beauty</b><a href="about.html">О нас</a><a href="blog.html">Блог</a><a href="account.html">Личный кабинет</a><a href="https://t.me/lumabeautyuzz" target="_blank" rel="noopener">Telegram-канал</a></div><div><b>Мы принимаем</b><div class="lp-pay"><span class="pm-payme">Payme</span><span class="pm-click">CLICK</span><span class="pm-uzum">Uzum</span></div><small>Безопасная оплата через платёжные системы Узбекистана</small></div></div>`;
+  <div class="lp-fcols"><div><b>Покупателям</b><a href="delivery.html">Доставка и оплата</a><a href="track.html">Отследить заказ</a><a href="faq.html#returns">Возврат и обмен</a><a href="faq.html">Вопросы и ответы</a></div><div><b>Магазин</b><a href="index.html#catalog">Каталог</a><a href="brands.html">Бренды</a><a href="offers.html">Акции</a><a href="gifts.html">Подарочные сертификаты</a><a href="corporate.html">Корпоративные подарки</a></div><div><b>Luma Beauty</b><a href="about.html">О нас</a><a href="blog.html">Блог</a><a href="account.html">Личный кабинет</a><a href="https://t.me/lumabeautyuzz" target="_blank" rel="noopener">Telegram-канал</a></div><div><b>Мы принимаем</b><div class="lp-pay"><span class="pm-payme">Payme</span><span class="pm-click">CLICK</span><span class="pm-uzum">Uzum</span></div><small>Безопасная оплата через платёжные системы Узбекистана</small></div></div>`;
   const ft = D.querySelector('body > footer') || D.querySelector('footer');
   ft ? ft.parentNode.insertBefore(f, ft) : D.body.appendChild(f);
 };
@@ -935,6 +937,7 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
     const gc = P.filter(p => p.c === 'Сертификаты').sort((a, b) => b.p - a.p).map(p => p.I || p.i);
     slides = [];
     slides.push({ k: 'brand', cls: 'hp-brand', html: `<div class="hp-copy"><span class="hp-eye">LUMA BEAUTY · КОРЕЙСКАЯ КОСМЕТИКА</span><h2 class="hp-t">Искусство<br>быть <em>собой</em></h2><p class="hp-p">Премиальный уход из Кореи для вашей естественной красоты — 100% оригинал и доставка по всему Узбекистану.</p><div class="hp-btns"><a class="hp-cta" href="#catalog">Открыть каталог <span>→</span></a><a class="hp-ghost" href="https://www.instagram.com/lumabeautyuz/" target="_blank" rel="noopener">Instagram ↗</a></div></div><div class="hp-art">${ai('hero-brand.jpg', 307, [])}<span class="hp-stk hp-stk1">100%<br><small>оригинал</small></span><svg class="hp-ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="hpc" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text><textPath href="#hpc">BEAUTY IS A RITUAL • LUMA BEAUTY • KOREAN CARE • </textPath></text></svg></div>` });
+    if (W.CORP_SLIDE) slides.push(W.CORP_SLIDE);
     if (bp && bp.active && new Date(bp.ends_at) > Date.now()) {
       endAt = new Date(bp.ends_at).getTime(); const top = (bp.tiers || []).slice().sort((a, b) => b.pct - a.pct)[0] || { min: 3, pct: 10 };
       slides.push({ k: 'week', cls: 'hp-week', html: `<div class="hp-copy"><span class="hp-eye">🔥 АКЦИЯ НЕДЕЛИ</span><h2 class="hp-t hp-big"><span class="hp-num">−${top.pct}%</span><br>за ${top.min} товара</h2><p class="hp-p">${(bp.tiers || []).map(t => `${t.min} товара — −${t.pct}%`).join(' · ')}. Скидка применится в корзине сама.</p><div class="hp-cd"></div><div class="hp-btns"><a class="hp-cta" href="#bundles" onclick="if(typeof goBundles==='function'){goBundles();return false}">Собрать набор <span>→</span></a></div></div><div class="hp-art">${ai('hero-week.jpg', 290, bundlePh.slice(0, 1))}<span class="hp-stk hp-stk2"><small>${top.min} товара</small><b>−${top.pct}%</b></span></div>` });
