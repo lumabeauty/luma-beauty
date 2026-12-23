@@ -61,7 +61,7 @@ export async function buildInvoice(r: any): Promise<Uint8Array> {
 
   // ── шапка
   text("LUMA BEAUTY", M, y - 16, 20, FB, gold);
-  text("lumabeauty.uz  ·  +998 91 001 01 84  ·  Ташкент", M, y - 32, 9, F, grey);
+  text("lumabeauty.uz  ·  +998 70 224 04 40  ·  Ташкент", M, y - 32, 9, F, grey);
   const when = new Date(r.created_at || Date.now());
   const date = when.toLocaleString("ru-RU", { timeZone: "Asia/Tashkent", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
   right(`НАКЛАДНАЯ № ${r.id}`, W - M, y - 16, 14, FB);

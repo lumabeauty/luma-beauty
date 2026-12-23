@@ -54,7 +54,7 @@
     ['Собираем и привозим', 'We pack and deliver', 'Yig‘ib yetkazamiz', 'Жинап жеткіземіз', '포장 및 배송'], ['По Ташкенту и в регионы Узбекистана.', 'In Tashkent and across Uzbekistan.', 'Toshkent va O‘zbekiston viloyatlariga.', 'Ташкентке және Өзбекстан аймақтарына.', '타슈켄트와 우즈베키스탄 전역.'],
     ['Спасибо! Заявка отправлена, скоро позвоним.', 'Thank you! We will call you soon.', 'Rahmat! So‘rov yuborildi, tez orada qo‘ng‘iroq qilamiz.', 'Рақмет! Өтінім жіберілді, жақында қоңырау шаламыз.', '감사합니다! 곧 연락드리겠습니다.'],
     ['Укажите ваше имя.', 'Enter your name.', 'Ismingizni kiriting.', 'Атыңызды жазыңыз.', '이름을 입력하세요.'], ['Укажите номер телефона.', 'Enter your phone number.', 'Telefon raqamini kiriting.', 'Телефон нөмірін жазыңыз.', '전화번호를 입력하세요.'],
-    ['Не удалось отправить. Позвоните нам: +998 91 001 01 84', 'Could not send. Call us: +998 91 001 01 84', 'Yuborilmadi. Qo‘ng‘iroq qiling: +998 91 001 01 84', 'Жіберілмеді. Қоңырау шалыңыз: +998 91 001 01 84', '전송 실패. 전화 주세요: +998 91 001 01 84']
+    ['Не удалось отправить. Позвоните нам: +998 70 224 04 40', 'Could not send. Call us: +998 70 224 04 40', 'Yuborilmadi. Qo‘ng‘iroq qiling: +998 70 224 04 40', 'Жіберілмеді. Қоңырау шалыңыз: +998 70 224 04 40', '전송 실패. 전화 주세요: +998 70 224 04 40']
   ];
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';' }) };
   var num = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ' ') };
@@ -118,7 +118,7 @@
       var btn = f.querySelector('button[type=submit]'); btn.disabled = true; say('');
       fetch(CFG.SUPABASE_URL + '/rest/v1/partner_requests', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.SUPABASE_KEY, Authorization: 'Bearer ' + CFG.SUPABASE_KEY, Prefer: 'return=minimal' }, body: JSON.stringify({ name: v.name, company: v.company, email: '', phone: v.phone, message: msg.slice(0, 1990) }) })
         .then(function (r) { if (!r.ok) throw 0; try { W.ym && ym(114302709, 'reachGoal', 'corp_request') } catch (e) { } f.reset(); sel = {}; grid(); sum(); say('Спасибо! Заявка отправлена, скоро позвоним.', 'ok') })
-        .catch(function () { say('Не удалось отправить. Позвоните нам: +998 91 001 01 84', 'er') }).then(function () { btn.disabled = false });
+        .catch(function () { say('Не удалось отправить. Позвоните нам: +998 70 224 04 40', 'er') }).then(function () { btn.disabled = false });
     });
     chips(); grid(); sum();
     var ids = []; BOX.forEach(function (b) { if (b.ids) ids = ids.concat(b.ids) });
