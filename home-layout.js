@@ -101,7 +101,7 @@
     var hero = D.getElementById('lpHeroP') || $('.luma-hero');
     if (!hero) return false;
     var ins = $('.bloom-insta'); if (ins) ins.remove();
-    var order = [trust(), D.getElementById('lpStories'), $('.bloom-categories'), $('.brand-marquee'), D.getElementById('lpHits'), D.getElementById('bundles'),
+    var order = [trust(), D.getElementById('corpBand'), D.getElementById('lpStories'), $('.bloom-categories'), $('.brand-marquee'), D.getElementById('lpHits'), D.getElementById('bundles'),
       D.getElementById('lpNew'), D.getElementById('collections'), D.getElementById('catalog'),
       D.getElementById('lpRecent'), D.getElementById('skinHelp')];
     var anchor = hero.classList.contains('luma-hero') ? hero : ($('.luma-hero') || hero);
