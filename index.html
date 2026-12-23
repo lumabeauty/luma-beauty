@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru"><head><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" type="image/png" href="./favicon.png"><meta charset="utf-8"><script src="theme.js?v=4"></script>
+<html lang="ru"><head><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" type="image/png" href="./favicon.png"><meta charset="utf-8"><script src="theme.js?v=5"></script><link rel="stylesheet" href="winter.css?v=1"><link rel="stylesheet" href="ny.css?v=1"><script src="winter.js?v=1"></script><script src="ny.js?v=1"></script>
 <script src="metrika.js?v=1"></script>
 <script src="luma-widgets.js?v=2" defer></script>
 <script src="home-layout.js?v=3" defer></script>
@@ -1467,7 +1467,7 @@ bg.querySelectorAll('.belt').forEach(b=>b.innerHTML=`<span>${s}</span><span>${s}
 let mx=0,my=0,sy=0,tk=false;const up=()=>{tk=false;bg.style.setProperty('--mx',mx);bg.style.setProperty('--my',my);bg.style.setProperty('--sy',sy)},rq=()=>{if(!tk){tk=true;requestAnimationFrame(up)}};
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;rq()},{passive:true});
 addEventListener('scroll',()=>{sy=scrollY;rq()},{passive:true});
-if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.classList.contains('winter'))return;
 const cv=$('sp'),x=cv.getContext('2d'),D=Math.min(devicePixelRatio||1,2);let W,H;
 const rs=()=>{W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;cv.style.width=W+'px';cv.style.height=H+'px';x.setTransform(D,0,0,D,0,0)};rs();addEventListener('resize',rs);
 const ps=Array.from({length:W<640?16:30},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.15+Math.random()*.4,a:Math.random()*6.28,s:.4+Math.random()*1.2,g:Math.random()<.4}));

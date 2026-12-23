@@ -1,0 +1,113 @@
+/* Luma Beauty — New Year Edition: изумруд, золото, гирлянда. Работает поверх winter.css при html.winter.ny */
+html.ny{--n-em:#0D3327;--n-em2:#164A39;--n-deep:#071F18;--n-gold:#D8B062;--n-gold2:#F6E3B4;--n-ber:#8C1A2E}
+html.ny:not(.dark) body{background:linear-gradient(180deg,#F4EDE0 0,#FBF7EE 900px,#F7F1E5 100%)!important}
+/* шапка */
+html.ny:not(.dark) .lw-top{background:#061812!important}
+html.ny:not(.dark) body>header{background:rgba(10,43,33,.93)!important;box-shadow:0 18px 34px -26px rgba(4,24,17,.9)}
+html.ny:not(.dark) body>header .logo-img{filter:brightness(0) invert(1)}
+html.ny:not(.dark) .beauty-nav a.bnav,html.ny:not(.dark) .beauty-nav a.bnav-fav{color:#F4ECDB}html.ny:not(.dark) .beauty-nav a.bnav:hover{color:#F6E3B4}
+html.ny:not(.dark) header .cartbtn,html.ny:not(.dark) header .langsel,html.ny:not(.dark) header .lp-hbtn:not(.lp-catbtn),html.ny:not(.dark) .luma-theme-btn,html.ny:not(.dark) .wx-btn{background:rgba(255,255,255,.07)!important;border:1px solid rgba(216,176,98,.42)!important;color:#F8F0DF!important}
+html.ny:not(.dark) header .langsel option{color:#0D3327}
+html.ny:not(.dark) .luma-theme-btn,html.ny:not(.dark) .wx-btn{color:#F1D592!important}
+html.ny:not(.dark) .lp-catbtn{background:linear-gradient(120deg,#F6E3B4,#D8B062)!important;color:#2B2008!important}
+html.ny:not(.dark) #cnt,html.ny:not(.dark) .lp-nav em{background:#A81F37!important;color:#fff!important}
+/* гирлянда */
+#nyG{position:absolute;left:0;right:0;top:calc(100% - 2px);height:46px;pointer-events:none;overflow:hidden;z-index:-1}
+#nyG svg{display:block}
+#nyG path{fill:none;stroke:#0A2A20;stroke-width:1.4}html.dark #nyG path{stroke:#2b3a36}
+#nyG g{transform-box:fill-box;transform-origin:50% 0}
+#nyG .b{fill:url(#nyB)}html:not(.dark) #nyG .b{fill:#EFA02A;stroke:#C67A12;stroke-width:.6}#nyG .h{fill:url(#nyH);animation:nyTw 3.4s ease-in-out infinite}
+#nyG g:nth-of-type(3n+1) .h{animation-delay:-1.1s}#nyG g:nth-of-type(3n+2) .h{animation-delay:-2.3s}
+@keyframes nyTw{0%,100%{opacity:.95}50%{opacity:.28}}
+html.ny .hp{margin-top:30px}
+/* баннер */
+html.ny .hp-s.wx-hero{background:#071F18!important;color:#F8F0DF}
+html.ny .wx-panel,html.ny.dark .wx-panel{background:none!important;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;padding:0;width:min(46%,560px);left:clamp(28px,5vw,72px)}
+html.ny .wx-panel:before{display:none}
+html.ny .wx-eye{color:#EBCB86!important}
+html.ny .wx-t{color:#FFF9EC!important;font-size:clamp(42px,5.7vw,82px)}
+html.ny .wx-t em,html.ny.dark .wx-t em{background-image:linear-gradient(100deg,#C79A4B 0,#EBCB86 32%,#FFF7DD 48%,#EBCB86 64%,#C79A4B 100%)!important}
+html.ny .wx-t em{display:table;padding-right:.1em}
+html.ny .wx-cta span,html.ny .wx-cta i{position:relative;z-index:1}
+html.ny .wx-p{color:#D9E2D8!important;margin-bottom:20px}
+.ny-cd{display:flex;gap:8px;margin:0 0 24px}
+.ny-cd span{min-width:70px;padding:11px 8px 9px;text-align:center;border-radius:16px;background:rgba(4,22,16,.5);box-shadow:inset 0 0 0 1px rgba(216,176,98,.5)}
+.ny-cd b{display:block;font:500 32px/1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;color:#F9E9BF}
+.ny-cd small{font:400 13px/1.3 Jost,Arial,sans-serif;color:#C9D6CB}
+html.ny .wx-cta,html.ny.dark .wx-cta{background:linear-gradient(110deg,#E9C77F,#F9EBC2 45%,#D8B062)!important;color:#2B2008!important;box-shadow:0 18px 34px -18px rgba(216,176,98,.75)}
+html.ny .wx-cta:after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent)}
+html.ny .wx-ghost,html.ny.dark .wx-ghost{color:#F8F0DF!important;border-color:rgba(235,203,134,.65)!important}html.ny .wx-ghost:hover{background:rgba(255,255,255,.1)}
+html.ny .wx-spot{left:79.4%;top:66%}
+html.ny:not(.dark) .hp-track{box-shadow:0 50px 80px -56px rgba(7,31,24,.95)}
+html.ny:not(.dark) .hp-nav{background:rgba(7,31,24,.6);box-shadow:inset 0 0 0 1px rgba(216,176,98,.4)}
+html.ny:not(.dark) .hp-dot{background:#ffffff3d}html.ny:not(.dark) .hp-dot i{background:#EBCB86}html.ny:not(.dark) .hp-arr{background:rgba(255,255,255,.12);color:#F8F0DF}
+html.ny:not(.dark) .hp-s:not(.wx-hero){color:#F8F0DF;--hp-acc:#EBCB86;--hp-btn:#EBCB86;--hp-btnt:#2B2008}
+html.ny:not(.dark) .hp-first,html.ny:not(.dark) .hp-week{background:radial-gradient(circle at 78% 55%,#B5304A 0,transparent 58%),linear-gradient(120deg,#4A0C19,#7A1629)}
+html.ny:not(.dark) .hp-quiz,html.ny:not(.dark) .hp-del{background:radial-gradient(circle at 78% 55%,#2C6B55 0,transparent 58%),linear-gradient(120deg,#071F18,#114034)}
+html.ny:not(.dark) .hp-gift{background:radial-gradient(circle at 75% 50%,#C99A45 0,transparent 60%),linear-gradient(120deg,#3A2A0C,#8A6528)}
+html.ny:not(.dark) .hp-s:not(.wx-hero) .hp-eye{background:#ffffff1c;color:#F8F0DF}
+html.ny:not(.dark) .hp-ticket{background:#FFF9EC;color:#5A0F1D}html.ny:not(.dark) .hp-chips span{background:#ffffff14!important;border-color:#EBCB8666!important;color:#F8F0DF!important}
+html.ny:not(.dark) .hp-tag{color:#2B2008}
+/* преимущества */
+html.ny:not(.dark) .lw-trust>div{background:#FFFDF7;border-color:#E9DDC4}
+html.ny:not(.dark) .lw-trust em{background:linear-gradient(145deg,#1A5441,#0A2B21);color:#F1D592;box-shadow:inset 0 0 0 1px #D8B06299}
+/* карточки */
+html.ny:not(.dark) .pc-sale,html.ny:not(.dark) .pc-deal{background:linear-gradient(120deg,#A81F37,#7A1428)!important;color:#FCEBC6!important;box-shadow:inset 0 0 0 1px #E0B96C,0 8px 16px -8px rgba(122,20,40,.8)!important}
+html.ny:not(.dark) .pc-bag,html.ny:not(.dark) .lp-add,html.ny:not(.dark) .pc-quick:hover,html.ny:not(.dark) .buy,html.ny:not(.dark) #catMore button{background:#0D3327!important;color:#F6E3B4!important}
+html.ny:not(.dark) .pc-bag:hover{background:#1A5441!important}
+html.ny:not(.dark) .lp-hit{background:linear-gradient(120deg,#0A2B21,#1A5441)!important;color:#F6E3B4!important}
+html.ny:not(.dark) .pc-price .new{color:#8C1A2E!important}
+html.ny:not(.dark) #cats .on,html.ny:not(.dark) .cat.on,html.ny:not(.dark) .cat.active,html.ny:not(.dark) .chip.on,html.ny:not(.dark) .chip.active{background:#0D3327!important;border-color:#0D3327!important;color:#F6E3B4!important}
+html.ny:not(.dark) button.lp-col:after{background-image:linear-gradient(0deg,rgba(7,31,24,.85),rgba(7,31,24,.15) 55%,transparent)!important}
+html.ny:not(.dark) .bloom-cat:before{background-image:linear-gradient(0deg,rgba(7,31,24,.68),transparent 52%)}
+html.ny:not(.dark) .lp-stc{background:conic-gradient(#D8B062,#0D3327,#D8B062,#8C1A2E,#D8B062)!important}
+html.ny:not(.dark) .bm-title span{color:#A81F37}
+html.ny:not(.dark) .lp-news{background:radial-gradient(circle at 85% 0,#2C6B55,transparent 55%),#0A2B21!important}
+html.ny footer{background:#061812!important}
+html.ny:not(.dark) #skinHelp{background:linear-gradient(135deg,#E6EEE6,#FFFDF7 55%,#F6EAD0)!important}
+html.ny:not(.dark) #lpChat .lp-chb,html.ny:not(.dark) .lw-wh-lbl,html.ny:not(.dark) .ss-core{background:#0D3327!important}
+/* нижнее меню */
+html.ny:not(.dark) .lp-nav{background:rgba(9,38,29,.95);border-top-color:rgba(216,176,98,.5)}html.ny:not(.dark) .lp-nav a{color:#B4C7BA}html.ny:not(.dark) .lp-nav a.on{color:#F1D592}
+@media(max-width:760px){
+ html.ny .hp{margin-top:26px}
+ html.ny .hp-track{height:712px}
+ html.ny .wx-panel,html.ny .wx-hero.on .wx-panel{width:auto;left:auto;margin:20px 20px 0;padding:0!important}html.ny .wx-ghost{white-space:nowrap}
+ html.ny .wx-t{font-size:46px}html.ny .wx-p{margin-bottom:14px}
+ .ny-cd{gap:7px;margin-bottom:16px}.ny-cd span{flex:1;min-width:0;padding:9px 4px 7px}.ny-cd b{font-size:27px}
+ html.ny .wx-scene:before{display:none}html.ny .wx-scene{-webkit-mask:linear-gradient(transparent,#000 14%);mask:linear-gradient(transparent,#000 14%)}
+ html.ny .wx-spot{left:66%;top:81%}
+ #nyG{height:36px}
+}
+html.ny.dark body>header:after{background:linear-gradient(90deg,transparent,#D8B062,transparent)}
+@media(prefers-reduced-motion:reduce){#nyG .h{animation:none}}
+
+/* ---------- остальные страницы ---------- */
+#nyG{display:block}
+html.ny:not(.dark) #lpUtil{background:#061812!important}
+html.ny:not(.dark) body>header :is(nav,.links,.actions,.lp-acts) a:not(.lp-hbtn):not(.bnav):not(.logo):not(.brand),html.ny:not(.dark) body>header>a:not(.logo):not(.brand):not(.lp-hbtn){color:#F4ECDB!important;background:none;opacity:1}
+html.ny:not(.dark) body>header a:not(.lp-hbtn):not(.bnav):not(.logo):not(.brand):hover,html.ny:not(.dark) body>header a.on{color:#F1D592!important}
+html.ny:not(.dark) header.top a.on{background:rgba(255,255,255,.08)!important;box-shadow:inset 0 0 0 1px rgba(216,176,98,.45)}
+html.ny:not(.dark) header.head button:not(.wx-btn):not(.luma-theme-btn):not(.lp-hbtn){color:#F8F0DF!important}
+html.ny:not(.dark) .lp-hero{background:radial-gradient(ellipse at 50% 0,#E3EBDF 0,transparent 68%)!important}
+html.ny:not(.dark) .mainphoto{background:linear-gradient(145deg,#FFFDF7,#EFE5D0)!important}html.ny:not(.dark) .mainphoto:before{background:none!important}
+html.ny:not(.dark) .thumb{background:#F6EEDF!important}html.ny:not(.dark) .thumb.active{border-color:#C99A45!important}
+html.ny:not(.dark) .heart,html.ny:not(.dark) button.favorite{color:#8C1A2E!important;border-color:#E9DDC4!important}
+html.ny:not(.dark) span.pill{background:#0D3327!important;color:#F6E3B4!important}
+html.ny:not(.dark) .stepper{border-color:#E0CFA9!important;background:#FFFDF7}html.ny:not(.dark) .stepper button{color:#0D3327!important}
+html.ny:not(.dark) a.rel-card{background:#F6EEDF!important}
+html.ny:not(.dark) .of-code{background:#F8EED6!important;color:#7A1428!important;border-color:#C99A45!important}
+html.ny:not(.dark) .lp-card2[style*=gradient]{background:radial-gradient(circle at 88% 0,#2C6B55,transparent 58%),#0A2B21!important}
+html.ny:not(.dark) .ava{background:linear-gradient(145deg,#1A5441,#0A2B21)!important;color:#F1D592!important}
+html.ny:not(.dark) .card .eyebrow{color:#86662F!important}
+html.ny:not(.dark) .btn.btn-p{background:#0D3327!important;color:#F6E3B4!important;box-shadow:0 16px 28px -18px rgba(7,31,24,.9)!important}
+html.ny:not(.dark) .card.guest i{background:#F1E9D6!important;color:#86662F!important}
+html.ny:not(.dark) .lp-why em{background:linear-gradient(145deg,#1A5441,#0A2B21)!important;color:#F1D592!important}
+@media(max-width:760px){html.ny body>header .wx-btn{flex:none}}
+html.ny body>header{align-items:center!important}
+html.ny body>header>a,html.ny body>header>nav{align-self:center}
+@media(max-width:760px){html.ny body>header:not(.lp-top){flex-direction:row!important}html.ny body>header:not(.lp-top) nav:not(.beauty-nav):not(.nav){margin-left:auto;gap:12px;font-size:13px;letter-spacing:.02em}html.ny body>header:not(.lp-top) nav:not(.beauty-nav) a{white-space:nowrap;letter-spacing:.02em}}
+@media(max-width:400px){html.ny body>header:has(#navAbout) .wx-btn{display:none!important}}
+html.ny .crumb{padding-top:22px}
+html.ny header.top>nav{display:flex;align-items:center}
+/* барабан не должен закрывать окно оплаты (действует всегда) */
+body:has(#md.on) #lwFab,body:has(#md.on) #lwLbl{display:none!important}
