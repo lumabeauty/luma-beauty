@@ -111,3 +111,6 @@ html.ny .crumb{padding-top:22px}
 html.ny header.top>nav{display:flex;align-items:center}
 /* барабан не должен закрывать окно оплаты (действует всегда) */
 body:has(#md.on) #lwFab,body:has(#md.on) #lwLbl{display:none!important}
+/* заглушка до загрузки баннера — та же сцена, без розовой вспышки */
+html.ny .hero-skel{background:#071F18 url(img/ny-hero.jpg) 100% 100%/cover no-repeat!important;animation:none!important;margin-top:30px!important}
+@media(max-width:760px){html.ny .hero-skel{height:712px!important;margin-top:26px!important;background:#071F18 url(img/ny-hero-m.jpg) 50% 100%/100% auto no-repeat!important}}
