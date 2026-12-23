@@ -14,7 +14,7 @@ const URL_SELF = `${Deno.env.get('SUPABASE_URL')}/functions/v1/tg-bot`;
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const SITE = 'https://lumabeauty.uz/';
 const MANAGER = 'Hak1mjon';
-const PHONE = '+998 91 001 01 84';
+const PHONE = '+998 70 224 04 40';
 
 async function hookSecret() {
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(SECRET + ':tg-webhook'));
@@ -292,7 +292,7 @@ async function forwardQuestion(ctx: any, state: string) {
 
 /* ======================= Подбор ухода и контакты ======================= */
 bot.hears(B.skin, (ctx) => isPrivate(ctx) ? ctx.reply('🧪 <b>Подберём уход под вашу кожу</b>\n\nПройдите тест на сайте — 4 вопроса, 1 минута — и получите готовый набор: очищение, тонер, сыворотка, крем и SPF.\n\nИли опишите кожу здесь — менеджер подберёт бесплатно.', { parse_mode: 'HTML', reply_markup: new InlineKeyboard().url('🧪 Пройти тест кожи', utm(SITE + '#skinHelp', 'skin')).row().text('✍️ Подберите мне уход', 'ask:skin') }) : undefined);
-bot.hears(B.contacts, (ctx) => isPrivate(ctx) ? ctx.reply(`📞 <b>Контакты Luma Beauty</b>\n\n☎️ ${PHONE}\n💬 Менеджер: @${MANAGER}\n📸 Instagram: @lumabeautyuz\n📣 Канал: @lumabeautyuzz\n🏬 Самовывоз: Ташкент, Order Plaza\n🌐 lumabeauty.uz`, { parse_mode: 'HTML', reply_markup: new InlineKeyboard().url('💬 Написать менеджеру', `https://t.me/${MANAGER}`).row().url('📸 Instagram', 'https://instagram.com/lumabeautyuz').url('📣 Канал', 'https://t.me/lumabeautyuzz').row().url('🌐 Сайт', utm(SITE, 'contacts')) }) : undefined);
+bot.hears(B.contacts, (ctx) => isPrivate(ctx) ? ctx.reply(`📞 <b>Контакты Luma Beauty</b>\n\n☎️ ${PHONE}\n☎️ +998 94 345 35 53\n🟢 WhatsApp: +998 77 878 34 77\n💬 Менеджер: @${MANAGER}\n📸 Instagram: @lumabeautyuz\n📣 Канал: @lumabeautyuzz\n🏬 Самовывоз: Ташкент, Order Plaza\n🌐 lumabeauty.uz`, { parse_mode: 'HTML', reply_markup: new InlineKeyboard().url('💬 Написать менеджеру', `https://t.me/${MANAGER}`).row().url('📸 Instagram', 'https://instagram.com/lumabeautyuz').url('📣 Канал', 'https://t.me/lumabeautyuzz').row().url('🌐 Сайт', utm(SITE, 'contacts')) }) : undefined);
 
 /* ======================= Статусы заказов (магазин) ======================= */
 function customerText(o: any, status: string) {

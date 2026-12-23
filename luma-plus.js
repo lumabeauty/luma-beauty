@@ -495,7 +495,7 @@ LP.utilBar = function () {
 LP.paintUtil = function () {
   const b = D.getElementById('lpUtil'); if (!b) return; const s = LP.shop, c = LP.city();
   const fee = c === 'tashkent' ? s.delivery_tashkent : s.delivery_region;
-  b.innerHTML = `<button type="button" class="lp-city" onclick="LP.pickCity()">📍 <b>${esc(LP.cityName())}</b> ▾</button><span class="lp-uinfo"><span>🚚 Доставка ${money(fee)}</span>${s.free_from ? ` · <b>бесплатно от ${money(s.free_from)}</b>` : ''}</span><span class="lp-ulinks"><a href="track.html">📦 Отследить заказ</a><a href="delivery.html">Доставка и оплата</a><a href="faq.html">Помощь</a><a href="tel:+998910010184">☎ +998 91 001 01 84</a></span>`;
+  b.innerHTML = `<button type="button" class="lp-city" onclick="LP.pickCity()">📍 <b>${esc(LP.cityName())}</b> ▾</button><span class="lp-uinfo"><span>🚚 Доставка ${money(fee)}</span>${s.free_from ? ` · <b>бесплатно от ${money(s.free_from)}</b>` : ''}</span><span class="lp-ulinks"><a href="track.html">📦 Отследить заказ</a><a href="delivery.html">Доставка и оплата</a><a href="faq.html">Помощь</a><a href="tel:+998702240440">☎ +998 70 224 04 40</a></span>`;
 };
 LP.pickCity = function () {
   const s = LP.shop;
@@ -678,7 +678,7 @@ LP.chat = function () {
   if (D.getElementById('lpChat')) return;
   const tg = (W.CFG && W.CFG.TG_USER) || 'lumabeautyuzz';
   const b = D.createElement('div'); b.id = 'lpChat'; b.className = 'lp-chat';
-  b.innerHTML = `<button type="button" class="lp-chb" onclick="this.parentNode.classList.toggle('open')" aria-label="Консультация"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></button><div class="lp-chp"><b>Нужна консультация?</b><span>Поможем подобрать уход под вашу кожу — бесплатно.</span><a href="https://t.me/${esc(tg)}" target="_blank" rel="noopener" class="lp-tg">✈ Написать в Telegram</a><a href="https://www.instagram.com/lumabeautyuz/" target="_blank" rel="noopener" class="lp-ig">◎ Instagram Direct</a><a href="tel:+998910010184" class="lp-ph2">☎ +998 91 001 01 84</a><small>Отвечаем ежедневно 9:00–22:00</small></div>`;
+  b.innerHTML = `<button type="button" class="lp-chb" onclick="this.parentNode.classList.toggle('open')" aria-label="Консультация"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></button><div class="lp-chp"><b>Нужна консультация?</b><span>Поможем подобрать уход под вашу кожу — бесплатно.</span><a href="https://t.me/${esc(tg)}" target="_blank" rel="noopener" class="lp-tg">✈ Написать в Telegram</a><a href="https://www.instagram.com/lumabeautyuz/" target="_blank" rel="noopener" class="lp-ig">◎ Instagram Direct</a><a href="tel:+998702240440" class="lp-ph2">☎ +998 70 224 04 40</a><small>Отвечаем ежедневно 9:00–22:00</small></div>`;
   D.body.appendChild(b);
   D.addEventListener('click', e => { if (!b.contains(e.target)) b.classList.remove('open') });
 };
