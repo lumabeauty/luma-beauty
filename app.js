@@ -2,6 +2,9 @@
 (function (W, D) {
   'use strict';
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () { });
+  /* новогодняя иконка: до 15 января, потом сама возвращается обычная */
+  var NY = Date.now() < Date.parse('2027-01-15T00:00:00+05:00'), ICON = NY ? '/img/app-ny-192.png' : '/img/logo-icon-192.png';
+  if (NY) { var ml = D.querySelector('link[rel=manifest]'), al = D.querySelector('link[rel=apple-touch-icon]'); if (ml) ml.href = '/manifest-ny.webmanifest'; if (al) al.href = '/img/app-ny-180.png' }
   var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), inapp = /Instagram|FBAN|FBAV|Telegram/i.test(ua);
   var alone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, phone = ios || /Android/.test(ua), ev = null;
   if (alone || !phone) return;
@@ -39,7 +42,7 @@
   function closeBar() { var b = D.querySelector('.ap-f'); if (b) b.remove(); D.body.classList.remove('ap-on'); set('luma_app_no', Date.now()) }
   function make(fl) {
     var c = D.createElement('section'); c.className = 'ap' + (fl ? ' ap-f' : '');
-    c.innerHTML = '<img src="/img/logo-icon-192.png" alt="" width="58" height="58"><div class="ap-t"><b>Luma на экране телефона</b><span>Открывается одним нажатием, как приложение. Скачивать ничего не нужно.</span></div><button type="button" class="ap-go">Установить</button>' + (fl ? '<button type="button" class="ap-x" aria-label="Закрыть">×</button>' : '');
+    c.innerHTML = '<img src="' + ICON + '" alt="" width="58" height="58"><div class="ap-t"><b>Luma на экране телефона</b><span>Открывается одним нажатием, как приложение. Скачивать ничего не нужно.</span></div><button type="button" class="ap-go">Установить</button>' + (fl ? '<button type="button" class="ap-x" aria-label="Закрыть">×</button>' : '');
     c.querySelector('.ap-go').onclick = install; if (fl) c.querySelector('.ap-x').onclick = closeBar; return c;
   }
   W.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ev = e; bar() });
