@@ -48,7 +48,8 @@
   var n = (+get('luma_app_n') || 0) + 1; set('luma_app_n', n);
   function bar() {
     if (n < 3 || inapp || get('luma_app') || Date.now() - (+get('luma_app_no') || 0) < 2592e6 || D.querySelector('.ap-f') || bar.t || /corporate|product|account/.test(location.pathname)) return;
-    bar.t = setTimeout(function () { if (D.querySelector('#dr.open,#md.on,.lp-sheet.on,.aps,.lw-ck,.wl-pill')) return; D.body.appendChild(make(1)); D.body.classList.add('ap-on') }, 12000);
+    var tries = 0, busy = function () { return [].some.call(D.querySelectorAll('#dr.open,#md.on,.lp-sheet.on,.aps,.lw-ck,.wl-pill'), function (x) { return getComputedStyle(x).display !== 'none' }) };
+    bar.t = setTimeout(function go() { if (busy()) { if (++tries < 20) setTimeout(go, 5000); return } D.body.appendChild(make(1)); D.body.classList.add('ap-on') }, 12000);
   }
   function inline(k) { if (get('luma_app')) return; var f = D.getElementById('lpFoot'); if (f) f.parentNode.insertBefore(make(0), f); else if (k) setTimeout(function () { inline(k - 1) }, 200) }
   inline(50); if (ios) bar();
