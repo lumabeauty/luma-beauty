@@ -1,0 +1,55 @@
+/* Luma Beauty — установка сайта на экран телефона */
+(function (W, D) {
+  'use strict';
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () { });
+  var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), inapp = /Instagram|FBAN|FBAV|Telegram/i.test(ua);
+  var alone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, phone = ios || /Android/.test(ua), ev = null;
+  if (alone || !phone) return;
+  var get = function (k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set = function (k, v) { try { localStorage.setItem(k, v) } catch (e) { } };
+  var TR = [
+    ['Luma на экране телефона', 'Luma on your phone', 'Luma telefoningizda', 'Luma телефоныңызда', '휴대폰에 Luma'],
+    ['Открывается одним нажатием, как приложение. Скачивать ничего не нужно.', 'Opens in one tap, like an app. Nothing to download.', 'Ilova kabi bir bosishda ochiladi. Hech narsa yuklash shart emas.', 'Қосымша сияқты бір басумен ашылады. Ештеңе жүктеудің қажеті жоқ.', '앱처럼 한 번에 열립니다. 다운로드가 필요 없습니다.'],
+    ['Установить', 'Install', 'O‘rnatish', 'Орнату', '설치'],
+    ['Как установить Luma', 'How to install Luma', 'Luma’ni qanday o‘rnatish', 'Luma-ны қалай орнату', 'Luma 설치 방법'],
+    ['Нажмите «Поделиться» в браузере', 'Tap “Share” in the browser', 'Brauzerda “Ulashish” tugmasini bosing', 'Браузерде «Бөлісу» түймесін басыңыз', '브라우저에서 ‘공유’를 누르세요'],
+    ['Выберите «На экран „Домой“»', 'Choose “Add to Home Screen”', '“Bosh ekranga” bandini tanlang', '«Негізгі экранға» дегенді таңдаңыз', '‘홈 화면에 추가’를 선택하세요'],
+    ['Нажмите «Добавить»', 'Tap “Add”', '“Qo‘shish” tugmasini bosing', '«Қосу» түймесін басыңыз', '‘추가’를 누르세요'],
+    ['Откройте меню браузера: три точки вверху', 'Open the browser menu: three dots at the top', 'Brauzer menyusini oching: tepadagi uch nuqta', 'Браузер мәзірін ашыңыз: жоғарыдағы үш нүкте', '상단의 점 3개 메뉴를 여세요'],
+    ['Выберите «Добавить на главный экран»', 'Choose “Add to Home screen”', '“Bosh ekranga qo‘shish” bandini tanlang', '«Негізгі экранға қосу» дегенді таңдаңыз', '‘홈 화면에 추가’를 선택하세요'],
+    ['Подтвердите установку', 'Confirm the installation', 'O‘rnatishni tasdiqlang', 'Орнатуды растаңыз', '설치를 확인하세요'],
+    ['Сначала откройте lumabeauty.uz в Safari или Chrome: из Instagram и Telegram установить нельзя.', 'First open lumabeauty.uz in Safari or Chrome: it can’t be installed from Instagram or Telegram.', 'Avval lumabeauty.uz saytini Safari yoki Chrome’da oching: Instagram va Telegramdan o‘rnatib bo‘lmaydi.', 'Алдымен lumabeauty.uz сайтын Safari немесе Chrome-да ашыңыз: Instagram мен Telegram-нан орнату мүмкін емес.', '먼저 Safari나 Chrome에서 lumabeauty.uz를 여세요. Instagram과 Telegram에서는 설치할 수 없습니다.'],
+    ['Понятно', 'Got it', 'Tushunarli', 'Түсінікті', '확인']
+  ];
+  (function f(n) { if (W.LUMA_I18N_ADD) { try { W.LUMA_I18N_ADD(TR) } catch (e) { } } else if (n) setTimeout(function () { f(n - 1) }, 150) })(60);
+  var css = D.createElement('style');
+  css.textContent = '.ap{display:flex;align-items:center;gap:14px;background:#0A2B21;color:#F4ECDB;border-radius:22px;padding:14px;margin:18px 12px;font-family:Jost,Arial,sans-serif;text-align:left}.ap img{width:58px;height:58px;border-radius:15px;flex:none}.ap-t{flex:1;min-width:0}.ap b{display:block;font-weight:500;font-size:17px;line-height:1.2;color:#FFF9EC}.ap span{display:block;font-size:14px;line-height:1.35;color:#D3DED4;margin-top:3px}.ap-go,.aps-ok{border:0!important;border-radius:99px;background:linear-gradient(110deg,#E9C77F,#F9EBC2 45%,#D8B062)!important;color:#2B2008!important;font:500 15px Jost,Arial,sans-serif;min-height:44px;padding:0 17px;flex:none;cursor:pointer}' +
+    '.ap-f{position:fixed;z-index:95;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom,0px));margin:0 10px;padding:12px 6px 12px 12px;gap:11px;box-shadow:0 0 0 1px #D8B06288,0 24px 44px -16px #04180fe0;animation:apin .45s cubic-bezier(.2,.8,.2,1)}.ap-f img{width:46px;height:46px;border-radius:12px}.ap-f .ap-t span{display:none}.ap-x{border:0!important;background:none!important;color:#D3DED4!important;width:40px;height:44px;font-size:22px;padding:0;flex:none;cursor:pointer}body.ap-on :is(#lwFab,#lwLbl,.lp-chat,.skin-fab){display:none!important}@keyframes apin{from{transform:translateY(120%)}}' +
+    '.aps{position:fixed;inset:0;z-index:10050;background:#04180fb3;display:flex;align-items:flex-end}.aps>div{width:100%;box-sizing:border-box;background:#0A2B21;color:#F4ECDB;border-radius:26px 26px 0 0;padding:26px 22px calc(24px + env(safe-area-inset-bottom,0px));font-family:Jost,Arial,sans-serif}.aps h2{margin:0 0 14px;font:500 30px/1.1 "Cormorant Garamond",Georgia,serif;color:#FFF9EC}.aps ol{margin:0 0 20px;padding:0;list-style:none;counter-reset:a}.aps li{counter-increment:a;display:flex;align-items:center;gap:14px;padding:11px 0;font-size:17px;line-height:1.35}.aps li:before{content:counter(a);flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#F6E3B4;color:#2B2008;font-weight:500}.aps p{margin:0 0 16px;font-size:16px;line-height:1.45;color:#F6E3B4}.aps svg{flex:none;margin-left:auto}.aps-ok{width:100%;min-height:50px!important;font-size:16px!important}@media(prefers-reduced-motion:reduce){.ap-f{animation:none}}';
+  D.head.appendChild(css);
+  function goal(n) { try { W.ym && ym(114302709, 'reachGoal', n) } catch (e) { } }
+  function sheet() {
+    var s = D.createElement('div'); s.className = 'aps'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-label', 'Как установить Luma');
+    var share = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#EBCB86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.5 12 3.5l4 4M7 11H5.5v9.5h13V11H17"/></svg>';
+    var st = ios ? ['<span>Нажмите «Поделиться» в браузере</span>' + share, '<span>Выберите «На экран „Домой“»</span>', '<span>Нажмите «Добавить»</span>'] : ['<span>Откройте меню браузера: три точки вверху</span>', '<span>Выберите «Добавить на главный экран»</span>', '<span>Подтвердите установку</span>'];
+    s.innerHTML = '<div><h2>Как установить Luma</h2>' + (inapp ? '<p>Сначала откройте lumabeauty.uz в Safari или Chrome: из Instagram и Telegram установить нельзя.</p>' : '') + '<ol>' + st.map(function (x) { return '<li>' + x + '</li>' }).join('') + '</ol><button type="button" class="aps-ok">Понятно</button></div>';
+    s.addEventListener('click', function (e) { if (e.target === s || e.target.closest('.aps-ok')) s.remove() }); D.body.appendChild(s); s.querySelector('.aps-ok').focus();
+  }
+  function install() { closeBar(); goal('app_install_click'); if (ev) { var p = ev; ev = null; p.prompt(); p.userChoice.then(function (r) { if (r.outcome === 'accepted') done() }) } else sheet() }
+  function done() { set('luma_app', 'yes'); goal('app_installed'); D.querySelectorAll('.ap').forEach(function (x) { x.remove() }); D.body.classList.remove('ap-on') }
+  function closeBar() { var b = D.querySelector('.ap-f'); if (b) b.remove(); D.body.classList.remove('ap-on'); set('luma_app_no', Date.now()) }
+  function make(fl) {
+    var c = D.createElement('section'); c.className = 'ap' + (fl ? ' ap-f' : '');
+    c.innerHTML = '<img src="/img/logo-icon-192.png" alt="" width="58" height="58"><div class="ap-t"><b>Luma на экране телефона</b><span>Открывается одним нажатием, как приложение. Скачивать ничего не нужно.</span></div><button type="button" class="ap-go">Установить</button>' + (fl ? '<button type="button" class="ap-x" aria-label="Закрыть">×</button>' : '');
+    c.querySelector('.ap-go').onclick = install; if (fl) c.querySelector('.ap-x').onclick = closeBar; return c;
+  }
+  W.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ev = e; bar() });
+  W.addEventListener('appinstalled', done);
+  /* плашка снизу: с третьей открытой страницы, после закрытия не беспокоит 30 дней */
+  var n = (+get('luma_app_n') || 0) + 1; set('luma_app_n', n);
+  function bar() {
+    if (n < 3 || inapp || get('luma_app') || Date.now() - (+get('luma_app_no') || 0) < 2592e6 || D.querySelector('.ap-f') || bar.t || /corporate|product|account/.test(location.pathname)) return;
+    bar.t = setTimeout(function () { if (D.querySelector('#dr.open,#md.on,.lp-sheet.on,.aps,.lw-ck,.wl-pill')) return; D.body.appendChild(make(1)); D.body.classList.add('ap-on') }, 12000);
+  }
+  function inline(k) { if (get('luma_app')) return; var f = D.getElementById('lpFoot'); if (f) f.parentNode.insertBefore(make(0), f); else if (k) setTimeout(function () { inline(k - 1) }, 200) }
+  inline(50); if (ios) bar();
+})(window, document);

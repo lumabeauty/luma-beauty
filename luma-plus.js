@@ -24,7 +24,7 @@ LP.sb = function () {
 };
 
 /* ---------- Shop settings ---------- */
-LP.shop = { delivery_tashkent: 25000, delivery_region: 35000, free_from: 500000, gift_active: true, gift_from: 1000000, gift_text: 'Миниатюра в подарок' };
+LP.shop = { delivery_tashkent: 39990, delivery_region: 35000, free_from: 0, gift_active: true, gift_from: 1000000, gift_text: 'Миниатюра в подарок' };
 LP.shopReady = (async () => {
   const c = LP.sb(); if (!c) return;
   try { const { data } = await c.from('site_settings').select('value').eq('key', 'shop').maybeSingle(); if (data && data.value) Object.assign(LP.shop, data.value) } catch (e) { }
