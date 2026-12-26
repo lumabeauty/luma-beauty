@@ -1,5 +1,10 @@
 <!DOCTYPE html>
 <html lang="ru"><head><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" type="image/png" href="./favicon.png"><meta charset="utf-8"><script src="theme.js?v=6"></script><link rel="stylesheet" href="winter.css?v=1"><link rel="stylesheet" href="ny.css?v=2"><script src="winter.js?v=1"></script><script src="ny.js?v=1"></script>
+<script>/* приложение: экран регистрации при запуске (только с иконки на телефоне и только без входа) */
+(function(){try{var d=document,h=d.documentElement;if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)||sessionStorage.getItem('luma_aw')||localStorage.getItem('sb-wbxglomqselnmoobdmfw-auth-token')||location.hash)return;
+h.classList.add('aw-on');var s=d.createElement('style');s.textContent='html.aw-on,html.aw-on body{overflow:hidden!important}html.aw-on:before{content:"";position:fixed;inset:0;z-index:10059;background:#071F18}';d.head.appendChild(s);
+var l=d.createElement('link');l.rel='stylesheet';l.href='app-welcome.css?v=1';d.head.appendChild(l);addEventListener('DOMContentLoaded',function(){var j=d.createElement('script');j.src='app-welcome.js?v=1';j.onerror=off;d.body.appendChild(j)});
+function off(){if(!window.LUMA_AW)h.classList.remove('aw-on')}setTimeout(off,8000)}catch(e){document.documentElement.classList.remove('aw-on')}})()</script>
 <script src="metrika.js?v=1"></script>
 <script src="luma-widgets.js?v=2" defer></script>
 <script src="home-layout.js?v=4" defer></script>
